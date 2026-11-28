@@ -3,7 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="color-scheme" content="light dark">
+<meta name="color-scheme" content="light">
+<script>try{if(localStorage.getItem("teams-theme")==="dark")document.documentElement.dataset.theme="dark"}catch(e){}</script>
 <title>ACL Team Compositions</title>
 <style>
 :root{
@@ -32,8 +33,9 @@
   --unk:#a39079;
   --shadow:0 1px 2px rgba(80,55,25,.08),0 4px 14px rgba(80,55,25,.06);
 }
-@media(prefers-color-scheme:dark){
-  :root{
+/* light is the default for everyone; dark only when chosen with the toggle */
+:root[data-theme="dark"]{
+    color-scheme:dark;
     --bg:#17130f;
     --panel:#211b15;
     --panel-2:#2a231b;
@@ -53,7 +55,6 @@
     --no:#ef6f5e;
     --unk:#7d6e5b;
     --shadow:none;
-  }
 }
 *{box-sizing:border-box}
 html{scroll-behavior:smooth;scroll-padding-top:120px}
@@ -66,7 +67,10 @@ body{
   -webkit-font-smoothing:antialiased;
 }
 .page{max-width:1240px;margin:0 auto;padding:clamp(18px,4vw,40px) clamp(12px,3vw,28px) 64px}
-header{margin-bottom:14px}
+header{margin-bottom:14px;position:relative;padding-right:110px}
+.theme{position:absolute;top:0;right:0;display:inline-flex;align-items:center;gap:6px;font:700 13px/1 inherit;color:var(--ink-dim);background:var(--panel);border:1.5px solid var(--line);border-radius:999px;padding:7px 12px;cursor:pointer}
+.theme:hover{border-color:var(--accent);color:var(--ink)}
+.theme svg{width:14px;height:14px}
 .eyebrow{font-size:12px;font-weight:800;letter-spacing:.16em;text-transform:uppercase;color:var(--accent);margin-bottom:6px}
 h1{margin:0;font-size:clamp(26px,5.5vw,36px);line-height:1.15;font-weight:800;letter-spacing:-.01em}
 .lede{margin:6px 0 0;color:var(--ink-dim);font-size:15px}
@@ -203,6 +207,8 @@ tbody tr:hover td{background:var(--panel-2)}
 footer{margin-top:3em;padding-top:14px;border-top:1px solid var(--line);font-size:13px;color:var(--ink-faint)}
 @media(max-width:640px){
   .bar{position:static}
+  header{padding-right:0}
+  .theme{position:static;margin-top:10px}
   html{scroll-padding-top:12px}
 }
 @media(max-width:440px){
@@ -246,6 +252,7 @@ footer{margin-top:3em;padding-top:14px;border-top:1px solid var(--line);font-siz
 <header>
   <div class="eyebrow">505 &middot; ACL &middot; Team Plan</div>
   <h1>Team Compositions</h1>
+  <button class="theme" id="theme" type="button" aria-label="Switch colour theme"></button>
   <p class="lede" id="lede"></p>
 </header>
 
@@ -535,6 +542,22 @@ document.getElementById("clear").addEventListener("click", () => {
   apply();
 });
 apply();
+
+/* theme toggle: light by default, dark remembered per browser */
+const themeBtn = document.getElementById("theme");
+const MOON = '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M21 14.5A9 9 0 0 1 9.5 3a9 9 0 1 0 11.5 11.5z"/></svg>';
+const SUN = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="12" r="4.5"/><path d="M12 2v2.5M12 19.5V22M2 12h2.5M19.5 12H22M4.9 4.9l1.8 1.8M17.3 17.3l1.8 1.8M4.9 19.1l1.8-1.8M17.3 6.7l1.8-1.8"/></svg>';
+function paintTheme() {
+  const dark = document.documentElement.dataset.theme === "dark";
+  themeBtn.innerHTML = dark ? SUN + "Light" : MOON + "Dark";
+}
+themeBtn.addEventListener("click", () => {
+  const dark = document.documentElement.dataset.theme !== "dark";
+  if (dark) document.documentElement.dataset.theme = "dark"; else delete document.documentElement.dataset.theme;
+  try { localStorage.setItem("teams-theme", dark ? "dark" : "light"); } catch (e) {}
+  paintTheme();
+});
+paintTheme();
 </script>
 </body>
 </html>
