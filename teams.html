@@ -185,9 +185,8 @@ tbody tr:hover td{background:var(--panel-2)}
 .team-head .teamno{margin-top:2px}
 .team-head .owners{min-width:0}
 .team-head .owners .lead{margin:0;font-size:18px;font-weight:800;line-height:1.2;overflow-wrap:anywhere}
-.team-head .owners .co{display:flex;align-items:center;gap:6px;margin-top:3px;font-size:13.5px;font-weight:700;color:var(--ink-dim);min-width:0}
-.team-head .owners .co-tag{font-size:9.5px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;line-height:1;
-  padding:2px 5px;border-radius:999px;border:1.5px solid var(--accent);color:var(--accent);white-space:nowrap}
+.team-head .owners .co{margin-top:2px;font-size:14px;font-weight:700;color:var(--ink-dim);min-width:0}
+.team-head .owners .co-tag{font-weight:500;color:var(--ink-faint);white-space:nowrap}
 .team-head .owners .sup{overflow-wrap:anywhere}
 .team-head .stats{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:12.5px;color:var(--ink-dim);margin-top:6px;font-variant-numeric:tabular-nums}
 .team-head .stats b{color:var(--ink)}
@@ -482,7 +481,7 @@ document.getElementById("teams").innerHTML = teams.map(t => `
     <div class="team-head">
       <div class="top"><span class="teamno" aria-label="Team ${t.t}">${t.t}</span>
         <div class="owners"><h3 class="lead" id="h-${t.t}" translate="no">${esc(t.lead.n)}</h3>
-          <div class="co"><span class="co-tag">Co-lead</span><span class="sup" translate="no">${esc(t.sup.n)}</span></div></div></div>
+          <div class="co"><span class="sup" translate="no">${esc(t.sup.n)}</span> <span class="co-tag">(co-lead)</span></div></div></div>
       <div class="stats">
         <span>${t.members.length} members</span>
         <span>Member CP <b>${fmtCP(t.memberCP)}</b></span>
