@@ -180,8 +180,10 @@ tbody tr:hover td{background:var(--panel-2)}
 .team{overflow:hidden}
 .team-head{padding:12px 14px 10px;background:var(--panel-2);border-bottom:1px solid var(--line)}
 .team-head .top{display:flex;align-items:center;gap:10px}
-.team-head .t{font-size:11px;font-weight:800;letter-spacing:.14em;text-transform:uppercase;color:var(--accent)}
-.team-head .lead{font-size:18px;font-weight:800;line-height:1.2}
+.team-head .teamno{width:30px;height:30px;font-size:16px;border-radius:8px;flex:none}
+.team-head .owners{margin:0;display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 8px;font-size:18px;font-weight:800;line-height:1.25;min-width:0}
+.team-head .owners .amp{font-weight:600;color:var(--ink-faint)}
+.team-head .owners .lead,.team-head .owners .sup{overflow-wrap:anywhere}
 .team-head .stats{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:12.5px;color:var(--ink-dim);margin-top:6px;font-variant-numeric:tabular-nums}
 .team-head .stats b{color:var(--ink)}
 .cols,.roster li{
@@ -473,8 +475,8 @@ document.querySelectorAll("#overview tr").forEach(tr => {
 document.getElementById("teams").innerHTML = teams.map(t => `
   <section class="team card" id="team-${t.t}" aria-labelledby="h-${t.t}">
     <div class="team-head">
-      <div class="top"><span class="teamno">${t.t}</span>
-        <div><div class="t">Team ${t.t}</div><div class="lead" id="h-${t.t}" translate="no">${esc(t.lead.n)}</div></div></div>
+      <div class="top"><span class="teamno" aria-label="Team ${t.t}">${t.t}</span>
+        <h3 class="owners" id="h-${t.t}"><span class="lead" translate="no">${esc(t.lead.n)}</span><span class="amp">&amp;</span><span class="sup" translate="no">${esc(t.sup.n)}</span></h3></div>
       <div class="stats">
         <span>${t.members.length} members</span>
         <span>Member CP <b>${fmtCP(t.memberCP)}</b></span>
