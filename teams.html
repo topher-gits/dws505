@@ -210,6 +210,7 @@ tbody tr:hover td{background:var(--panel-2)}
 .tz i{font-style:normal;font-weight:600;color:var(--ink-faint);margin-left:3px}
 .tzs{display:inline-flex;gap:4px;flex-wrap:wrap}
 td .tzs{flex-wrap:nowrap}
+.hov{text-decoration:underline dotted var(--ink-faint);text-underline-offset:3px;cursor:help}
 .cp{font-weight:800;font-variant-numeric:tabular-nums;text-align:right;font-size:14px}
 .dim-out{opacity:.22}
 .hit .name{background:color-mix(in srgb,var(--focus) 28%,transparent);border-radius:4px;padding:0 3px;margin:0 -3px}
@@ -288,7 +289,7 @@ footer{margin-top:3em;padding-top:14px;border-top:1px solid var(--line);font-siz
   <span><span class="att M"></span>Sometimes</span>
   <span><span class="att N"></span>Can't attend</span>
   <span><span class="att Q"></span>No answer</span>
-  <span><span class="tz">+9<i>&times;7</i></span>Team time zones (UTC offset &times; players)</span>
+  <span><span class="hov">12 members</span>Hover a member count or name for time zones</span>
 </div>
 
 <h2>Overview</h2>
@@ -296,7 +297,7 @@ footer{margin-top:3em;padding-top:14px;border-top:1px solid var(--line);font-siz
   <table>
     <thead><tr>
       <th>Team</th><th>Leader / Co-lead</th><th class="r">Members</th>
-      <th>Member CP</th><th class="r">Avg</th><th>Attend both</th><th>Factions</th><th>Languages</th><th>Time zones (UTC)</th>
+      <th>Member CP</th><th class="r">Avg</th><th>Attend both</th><th>Factions</th><th>Languages</th>
     </tr></thead>
     <tbody id="overview"></tbody>
   </table>
@@ -422,11 +423,11 @@ const facIcon = f => `<svg class="fac" role="img" aria-label="${f ? FAC[f] : "Fa
 const indIcon = i => i ? `<span class="ind" title="Industry level ${i}">${i}</span>` : `<span class="ind none" title="Industry level unknown">?</span>`;
 const attDot = a => `<span class="att ${a === "?" ? "Q" : a}" title="${ATT[a]}" role="img" aria-label="${ATT[a]}"></span>`;
 const fmtTZ = z => (z > 0 ? "+" : z < 0 ? "−" : "±") + Math.floor(Math.abs(z)) + (Math.abs(z) % 1 ? ":30" : "");
-const tzGroups = (people, n) => {
+const tzText = people => {
   const c = {};
   people.forEach(p => { if (p.z != null) c[p.z] = (c[p.z] || 0) + 1; });
-  return Object.entries(c).sort((a, b) => b[1] - a[1] || a[0] - b[0]).slice(0, n)
-    .map(([z, k]) => `<span class="tz" title="${k} player${k > 1 ? "s" : ""} at UTC${fmtTZ(+z)}">${fmtTZ(+z)}<i>&times;${k}</i></span>`).join("");
+  return "Time zones: " + Object.entries(c).sort((a, b) => b[1] - a[1] || a[0] - b[0])
+    .map(([z, k]) => `UTC${fmtTZ(+z)} ×${k}`).join(", ");
 };
 const norm = s => s.normalize("NFKC").toLowerCase().replace(/[\s•・\-_.]/g, "");
 
@@ -458,7 +459,7 @@ document.getElementById("overview").innerHTML = teams.map(t => {
   return `<tr data-team="${t.t}" tabindex="0" aria-label="Team ${t.t}, jump to card">
     <td><span class="teamno">${t.t}</span></td>
     <td class="lead-cell"><b translate="no">${esc(t.lead.n)}</b><span translate="no">${esc(t.sup.n)}</span></td>
-    <td class="r">${t.members.length}</td>
+    <td class="r"><span class="hov" title="${tzText(t.people)}">${t.members.length}</span></td>
     <td><div class="cpbar ${low ? "low" : ""}" title="Member CP ${fmtCP(t.memberCP)} (average ${fmtCP(avgCP)})">
       <div class="track"><div class="fill" style="width:${(t.memberCP / maxCP * 100).toFixed(1)}%"></div>
       <div class="avg" style="left:${(avgCP / maxCP * 100).toFixed(1)}%"></div></div>
@@ -466,8 +467,7 @@ document.getElementById("overview").innerHTML = teams.map(t => {
     <td class="r">${fmtCP(t.avg)}</td>
     <td><span class="attend"><span class="att Y"></span>${t.attend} / ${t.members.length}</span></td>
     <td><span class="mix">${["F","S","R"].map(f => `<span class="${t.mix[f] ? "" : "zero"}">${facIcon(f)}${t.mix[f]}</span>`).join("")}</span></td>
-    <td>${topLangs(t.langs, 3)}</td>
-    <td><span class="tzs">${tzGroups(t.people, 3)}</span></td></tr>`;
+    <td>${topLangs(t.langs, 3)}</td></tr>`;
 }).join("");
 document.querySelectorAll("#overview tr").forEach(tr => {
   const go = () => document.getElementById("team-" + tr.dataset.team).scrollIntoView({block: "start"});
@@ -483,19 +483,18 @@ document.getElementById("teams").innerHTML = teams.map(t => `
         <div class="owners"><h3 class="lead" id="h-${t.t}" translate="no">${esc(t.lead.n)}</h3>
           <div class="co"><span class="sup" translate="no">${esc(t.sup.n)}</span> <span class="co-tag">(co-lead)</span></div></div></div>
       <div class="stats">
-        <span>${t.members.length} members</span>
+        <span class="hov" title="${tzText(t.people)}">${t.members.length} members</span>
         <span>Member CP <b>${fmtCP(t.memberCP)}</b></span>
         <span>Avg <b>${fmtCP(t.avg)}</b></span>
         <span class="attend"><span class="att Y"></span><span><b>${t.attend}</b> of ${t.members.length} attend</span></span>
         <span class="mix">${["F","S","R"].map(f => `<span class="${t.mix[f] ? "" : "zero"}">${facIcon(f)}${t.mix[f]}</span>`).join("")}</span>
-        <span class="tzs">${tzGroups(t.people, 4)}</span>
       </div>
     </div>
     <div class="cols" aria-hidden="true"><span></span><span>Ind</span><span>Player</span><span>Lang</span><span></span><span>CP</span></div>
     <ul class="roster">${t.people.map(p => `
       <li class="${p.r}${p.r === "S" ? " divider" : ""}" data-id="${p.id}">
         ${facIcon(p.f)}${indIcon(p.i)}
-        <div class="who"><span class="name" translate="no">${esc(p.n)}</span>${p.r === "L" ? '<span class="role">Leader</span>' : p.r === "S" ? '<span class="role S">Co-lead</span>' : ""}${p.x ? `<span class="note">${esc(p.x)}</span>` : ""}</div>
+        <div class="who"><span class="name" translate="no" title="${p.z == null ? "Time zone unknown" : `UTC${fmtTZ(p.z)} · server reset at ${p.rt} local`}">${esc(p.n)}</span>${p.r === "L" ? '<span class="role">Leader</span>' : p.r === "S" ? '<span class="role S">Co-lead</span>' : ""}${p.x ? `<span class="note">${esc(p.x)}</span>` : ""}</div>
         <span class="langs">${p.l.length ? p.l.map(l => `<span class="lang" title="${LANG[l] || l}">${l}</span>`).join("") : '<span class="lang" title="Unknown">?</span>'}</span>
         ${attDot(p.a)}
         <span class="cp">${fmtCP(p.cp)}</span>
