@@ -191,10 +191,10 @@ tbody tr:hover td{background:var(--panel-2)}
 .team-head .stats{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:12.5px;color:var(--ink-dim);margin-top:6px;font-variant-numeric:tabular-nums}
 .team-head .stats b{color:var(--ink)}
 .cols,.roster li{
-  display:grid;grid-template-columns:20px 21px minmax(0,1fr) 78px 40px 12px 52px;column-gap:8px;align-items:center;
+  display:grid;grid-template-columns:20px 21px minmax(0,1fr) 78px 12px 52px;column-gap:8px;align-items:center;
 }
 .cols{padding:6px 14px;font-size:10px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--ink-faint);border-bottom:1px solid var(--line-soft)}
-.cols span:nth-child(4),.cols span:nth-child(5){text-align:right}
+.cols span:nth-child(4){text-align:right}
 .cols span:last-child{text-align:right}
 .roster{list-style:none;margin:0;padding:0}
 .roster li{padding:6px 14px;border-bottom:1px solid var(--line-soft);transition:opacity .12s}
@@ -224,7 +224,7 @@ footer{margin-top:3em;padding-top:14px;border-top:1px solid var(--line);font-siz
 }
 @media(max-width:440px){
   .teams{grid-template-columns:1fr}
-  .roster li,.cols{padding-left:10px;padding-right:10px;grid-template-columns:20px 21px minmax(0,1fr) 56px 36px 10px 46px;column-gap:6px}
+  .roster li,.cols{padding-left:10px;padding-right:10px;grid-template-columns:20px 21px minmax(0,1fr) 62px 10px 48px;column-gap:6px}
   .status{margin-left:0;width:100%}
   .cpbar{min-width:140px}
 }
@@ -288,7 +288,7 @@ footer{margin-top:3em;padding-top:14px;border-top:1px solid var(--line);font-siz
   <span><span class="att M"></span>Sometimes</span>
   <span><span class="att N"></span>Can't attend</span>
   <span><span class="att Q"></span>No answer</span>
-  <span><span class="tz">+9</span>Time zone (UTC offset); hover for local reset time</span>
+  <span><span class="tz">+9<i>&times;7</i></span>Team time zones (UTC offset &times; players)</span>
 </div>
 
 <h2>Overview</h2>
@@ -491,13 +491,12 @@ document.getElementById("teams").innerHTML = teams.map(t => `
         <span class="tzs">${tzGroups(t.people, 4)}</span>
       </div>
     </div>
-    <div class="cols" aria-hidden="true"><span></span><span>Ind</span><span>Player</span><span>Lang</span><span>UTC</span><span></span><span>CP</span></div>
+    <div class="cols" aria-hidden="true"><span></span><span>Ind</span><span>Player</span><span>Lang</span><span></span><span>CP</span></div>
     <ul class="roster">${t.people.map(p => `
       <li class="${p.r}${p.r === "S" ? " divider" : ""}" data-id="${p.id}">
         ${facIcon(p.f)}${indIcon(p.i)}
         <div class="who"><span class="name" translate="no">${esc(p.n)}</span>${p.r === "L" ? '<span class="role">Leader</span>' : p.r === "S" ? '<span class="role S">Co-lead</span>' : ""}${p.x ? `<span class="note">${esc(p.x)}</span>` : ""}</div>
         <span class="langs">${p.l.length ? p.l.map(l => `<span class="lang" title="${LANG[l] || l}">${l}</span>`).join("") : '<span class="lang" title="Unknown">?</span>'}</span>
-        <span class="utc" title="${p.z == null ? "Time zone unknown" : `UTC${fmtTZ(p.z)} · server reset at ${p.rt} local`}">${p.z == null ? "?" : fmtTZ(p.z)}</span>
         ${attDot(p.a)}
         <span class="cp">${fmtCP(p.cp)}</span>
       </li>`).join("")}
