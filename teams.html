@@ -4,7 +4,10 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="color-scheme" content="light">
-<script>try{if(localStorage.getItem("teams-theme")==="dark")document.documentElement.dataset.theme="dark"}catch(e){}</script>
+<script>try{if(localStorage.getItem("teams-theme")==="dark")document.documentElement.dataset.theme="dark"}catch(e){}
+/* page language: saved choice, else Korean for Korean browsers, else English */
+var PAGE_LANG="en";try{PAGE_LANG=localStorage.getItem("teams-lang")||((navigator.languages||[navigator.language]).some(function(l){return /^ko/i.test(l)})?"ko":"en")}catch(e){}
+if(PAGE_LANG!=="ko")PAGE_LANG="en";document.documentElement.lang=PAGE_LANG;</script>
 <title>ACL Teams</title>
 <style>
 :root{
@@ -67,7 +70,7 @@ body{
   -webkit-font-smoothing:antialiased;
 }
 .page{max-width:1240px;margin:0 auto;padding:clamp(18px,4vw,40px) clamp(12px,3vw,28px) 64px}
-header{margin-bottom:14px;position:relative;padding-right:330px}
+header{margin-bottom:14px;position:relative;padding-right:420px}
 .tools{position:absolute;top:0;right:0;display:flex;align-items:center;gap:8px}
 .theme{display:inline-flex;align-items:center;gap:6px;font:700 13px/1 inherit;color:var(--ink-dim);background:var(--panel);border:1.5px solid var(--line);border-radius:999px;padding:7px 12px;cursor:pointer}
 .theme:hover{border-color:var(--accent);color:var(--ink)}
@@ -282,14 +285,15 @@ footer{margin-top:3em;padding-top:14px;border-top:1px solid var(--line);font-siz
 
 <div class="page">
 <header>
-  <div class="eyebrow">505 &middot; ACL &middot; Teams</div>
+  <div class="eyebrow">505 &middot; ACL &middot; <span data-i18n="eyebrow">Teams</span></div>
   <h1 id="title">ACL Teams</h1>
   <div class="tools">
-    <div class="views" role="tablist" aria-label="View">
-      <button type="button" role="tab" id="tab-player" aria-controls="player-view">Players</button>
-      <button type="button" role="tab" id="tab-plan" aria-controls="plan-view">R4 planning</button>
+    <div class="views" role="tablist" data-i18n-aria="view">
+      <button type="button" role="tab" id="tab-player" aria-controls="player-view" data-i18n="tabPlayers">Players</button>
+      <button type="button" role="tab" id="tab-plan" aria-controls="plan-view" data-i18n="tabPlan">R4 planning</button>
     </div>
-    <button class="theme" id="theme" type="button" aria-label="Switch colour theme"></button>
+    <button class="theme" id="langbtn" type="button" lang="ko"></button>
+    <button class="theme" id="theme" type="button" data-i18n-aria="themeAria"></button>
   </div>
   <p class="lede" id="lede"></p>
 </header>
@@ -302,45 +306,45 @@ footer{margin-top:3em;padding-top:14px;border-top:1px solid var(--line);font-siz
 
 <div class="bar">
   <div class="controls">
-    <input class="search" id="q" type="search" placeholder="Find a player&hellip;" autocomplete="off" aria-label="Find a player">
-    <div class="group" id="facf" role="group" aria-label="Faction"></div>
-    <select class="chip" id="langf" aria-label="Language"></select>
-    <button class="chip" id="attf" aria-pressed="false" type="button"><span class="att N"></span>Not reliable</button>
-    <button class="clear" id="clear" type="button" hidden>Clear</button>
+    <input class="search" id="q" type="search" data-i18n-ph="search" autocomplete="off" data-i18n-aria="search">
+    <div class="group" id="facf" role="group" data-i18n-aria="faction"></div>
+    <select class="chip" id="langf" data-i18n-aria="language"></select>
+    <button class="chip" id="attf" aria-pressed="false" type="button"><span class="att N"></span><span data-i18n="notReliable">Not reliable</span></button>
+    <button class="clear" id="clear" type="button" hidden data-i18n="clear">Clear</button>
     <span class="status" id="status"></span>
   </div>
-  <nav class="jump" id="jump" aria-label="Jump to team"></nav>
+  <nav class="jump" id="jump" data-i18n-aria="jump"></nav>
 </div>
 
 <div class="legend">
-  <span><svg class="fac"><use href="#i-F"/></svg>Fighters</span>
-  <span><svg class="fac"><use href="#i-S"/></svg>Shooters</span>
-  <span><svg class="fac"><use href="#i-R"/></svg>Riders</span>
-  <span><span class="ind">8</span>Industry level</span>
-  <span><span class="att Y"></span>Attends both events</span>
-  <span><span class="att M"></span>Sometimes</span>
-  <span><span class="att N"></span>Can't attend</span>
-  <span><span class="att Q"></span>No answer</span>
-  <span><span class="hov">12 members</span>Hover a member count or name for time zones</span>
+  <span><svg class="fac"><use href="#i-F"/></svg><span data-i18n="F">Fighters</span></span>
+  <span><svg class="fac"><use href="#i-S"/></svg><span data-i18n="S">Shooters</span></span>
+  <span><svg class="fac"><use href="#i-R"/></svg><span data-i18n="R">Riders</span></span>
+  <span><span class="ind">8</span><span data-i18n="industry">Industry level</span></span>
+  <span><span class="att Y"></span><span data-i18n="attY">Attends both events</span></span>
+  <span><span class="att M"></span><span data-i18n="sometimes">Sometimes</span></span>
+  <span><span class="att N"></span><span data-i18n="attN">Can't attend</span></span>
+  <span><span class="att Q"></span><span data-i18n="attQ">No answer</span></span>
+  <span><span class="hov" data-i18n="legendSample">12 members</span><span data-i18n="hoverHint">Hover a member count or name for time zones</span></span>
 </div>
 
-<h2>Overview</h2>
+<h2 data-i18n="overview">Overview</h2>
 <div class="card tablewrap">
   <table>
     <thead><tr>
-      <th>Team</th><th>Leader / Co-lead</th><th class="r">Members</th>
-      <th>Member CP</th><th class="r">Avg</th><th>Attend both</th><th>Factions</th><th>Languages</th>
+      <th data-i18n="thTeam">Team</th><th data-i18n="thLeads">Leader / Co-lead</th><th class="r" data-i18n="thMembers">Members</th>
+      <th data-i18n="memberCP">Member CP</th><th class="r" data-i18n="avg">Avg</th><th data-i18n="thAttend">Attend both</th><th data-i18n="thFactions">Factions</th><th data-i18n="thLangs">Languages</th>
     </tr></thead>
     <tbody id="overview"></tbody>
   </table>
 </div>
-<p class="note-row">Member CP counts everyone except the leader. The tick on each bar is the average across teams; red means more than 15% below it. Click a row to jump to that team.</p>
+<p class="note-row" data-i18n="noteRow">Member CP counts everyone except the leader. The tick on each bar is the average across teams; red means more than 15% below it. Click a row to jump to that team.</p>
 
-<h2>Teams</h2>
+<h2 data-i18n="teams">Teams</h2>
 <div class="teams" id="teams"></div>
 </section>
 
-<footer>Draft from the ACL member survey (11/27) and the ACL R4 combat power list. APC CP is the main APC only.</footer>
+<footer data-i18n="footer">Draft from the ACL member survey (11/27) and the ACL R4 combat power list. APC CP is the main APC only.</footer>
 </div>
 
 <script>
@@ -446,21 +450,76 @@ const DATA = [
 {"t":8,"r":"M","n":"Hwiijya","cp":585.64,"i":5,"f":"","l":[],"a":"?","x":"","z":null,"rt":""}
 ];
 
-const FAC = {F: "Fighters", S: "Shooters", R: "Riders"};
-const LANG = {EN:"English",KO:"Korean",ZH:"Chinese",PT:"Portuguese",ES:"Spanish",DE:"German",TR:"Turkish",VI:"Vietnamese",FR:"French",AR:"Arabic",JA:"Japanese",TH:"Thai",ID:"Indonesian"};
-const ATT = {Y: "Attends both events", M: "Sometimes / one event", N: "Can't attend", "?": "No answer"};
+const STR = {
+  en: {
+    eyebrow: "Teams", titlePlayer: "ACL Teams", titlePlan: "Team Compositions", docTitle: "ACL Teams",
+    view: "View", tabPlayers: "Players", tabPlan: "R4 planning",
+    ledePlayer: n => `${n} teams for the upcoming events, with each team's leader and co-lead.`,
+    ledePlan: (p, n, d) => `${p} players in ${n} teams · draft of ${d}. Grouped by language first, then time zone and faction; CP balance checked last.`,
+    coLead: "co-lead", leader: "Leader", coLeadTag: "Co-lead",
+    search: "Find a player…", faction: "Faction", language: "Language", notReliable: "Not reliable", clear: "Clear", jump: "Jump to team",
+    nPlayers: n => `${n} players`, nMatch: (a, b) => `${a} of ${b} players match`,
+    F: "Fighters", S: "Shooters", R: "Riders", facUnknown: "Faction unknown",
+    industry: "Industry level", indN: i => `Industry level ${i}`, indUnknown: "Industry level unknown",
+    attY: "Attends both events", attM: "Sometimes / one event", sometimes: "Sometimes", attN: "Can't attend", attQ: "No answer",
+    legendSample: "12 members", hoverHint: "Hover a member count or name for time zones",
+    overview: "Overview", teams: "Teams",
+    thTeam: "Team", thLeads: "Leader / Co-lead", thMembers: "Members", memberCP: "Member CP", avg: "Avg", thAttend: "Attend both", thFactions: "Factions", thLangs: "Languages",
+    noteRow: "Member CP counts everyone except the leader. The tick on each bar is the average across teams; red means more than 15% below it. Click a row to jump to that team.",
+    footer: "Draft from the ACL member survey (11/27) and the ACL R4 combat power list. APC CP is the main APC only.",
+    tzList: list => `Time zones: ${list}`, tzUnknown: "Time zone unknown", tzName: (z, rt) => `UTC${z} · server reset at ${rt} local`,
+    cpTitle: (v, a) => `Member CP ${v} (average ${a})`, teamN: n => `Team ${n}`, jumpTo: n => `Team ${n}, jump to card`,
+    nMembers: n => `${n} members`, attendOf: (a, n) => `<b>${a}</b> of ${n} attend`,
+    colInd: "Ind", colPlayer: "Player", colLang: "Lang", colCP: "CP",
+    allLangs: "All languages", unknown: "Unknown",
+    dark: "Dark", light: "Light", themeAria: "Switch colour theme", switchTo: "한국어", switchAria: "한국어로 보기",
+    langs: {EN:"English",KO:"Korean",ZH:"Chinese",PT:"Portuguese",ES:"Spanish",DE:"German",TR:"Turkish",VI:"Vietnamese",FR:"French",AR:"Arabic",JA:"Japanese",TH:"Thai",ID:"Indonesian"}
+  },
+  ko: {
+    eyebrow: "팀", titlePlayer: "ACL 팀", titlePlan: "팀 구성", docTitle: "ACL 팀",
+    view: "보기", tabPlayers: "팀 보기", tabPlan: "R4 편성",
+    ledePlayer: n => `다가오는 이벤트를 위한 ${n}개 팀과 각 팀의 리더·부리더입니다.`,
+    ledePlan: (p, n, d) => `${p}명, ${n}개 팀 · ${d} 초안. 언어를 먼저, 그다음 시간대와 진영으로 묶었고 전투력 균형은 마지막에 확인했습니다.`,
+    coLead: "부리더", leader: "리더", coLeadTag: "부리더",
+    search: "플레이어 검색…", faction: "진영", language: "언어", notReliable: "참석 불확실", clear: "초기화", jump: "팀으로 이동",
+    nPlayers: n => `${n}명`, nMatch: (a, b) => `${b}명 중 ${a}명 일치`,
+    F: "파이터", S: "슈터", R: "라이더", facUnknown: "진영 미확인",
+    industry: "산업 레벨", indN: i => `산업 레벨 ${i}`, indUnknown: "산업 레벨 미확인",
+    attY: "두 이벤트 모두 참석", attM: "가끔 / 한 이벤트만", sometimes: "가끔", attN: "불참", attQ: "응답 없음",
+    legendSample: "12명", hoverHint: "인원수나 이름에 마우스를 올리면 시간대가 보입니다",
+    overview: "개요", teams: "팀",
+    thTeam: "팀", thLeads: "리더 / 부리더", thMembers: "인원", memberCP: "팀원 전투력", avg: "평균", thAttend: "모두 참석", thFactions: "진영", thLangs: "언어",
+    noteRow: "팀원 전투력은 리더를 제외한 전원의 합계입니다. 막대의 눈금은 전체 팀 평균이고, 빨간색은 평균보다 15% 이상 낮다는 뜻입니다. 행을 누르면 해당 팀으로 이동합니다.",
+    footer: "ACL 멤버 설문(11/27)과 ACL R4 전투력 목록으로 만든 초안입니다. APC 전투력은 메인 APC만 포함합니다.",
+    tzList: list => `시간대: ${list}`, tzUnknown: "시간대 미확인", tzName: (z, rt) => `UTC${z} · 현지 시간 ${rt}에 서버 리셋`,
+    cpTitle: (v, a) => `팀원 전투력 ${v} (평균 ${a})`, teamN: n => `${n}팀`, jumpTo: n => `${n}팀으로 이동`,
+    nMembers: n => `${n}명`, attendOf: (a, n) => `${n}명 중 <b>${a}</b>명 참석`,
+    colInd: "산업", colPlayer: "플레이어", colLang: "언어", colCP: "전투력",
+    allLangs: "모든 언어", unknown: "미확인",
+    dark: "다크", light: "라이트", themeAria: "테마 전환", switchTo: "English", switchAria: "View in English",
+    langs: {EN:"영어",KO:"한국어",ZH:"중국어",PT:"포르투갈어",ES:"스페인어",DE:"독일어",TR:"터키어",VI:"베트남어",FR:"프랑스어",AR:"아랍어",JA:"일본어",TH:"태국어",ID:"인도네시아어"}
+  }
+};
+const T = STR[PAGE_LANG] || STR.en;
+document.title = T.docTitle;
+document.querySelectorAll("[data-i18n]").forEach(el => { el.textContent = T[el.dataset.i18n]; });
+document.querySelectorAll("[data-i18n-ph]").forEach(el => { el.placeholder = T[el.dataset.i18nPh]; });
+document.querySelectorAll("[data-i18n-aria]").forEach(el => { el.setAttribute("aria-label", T[el.dataset.i18nAria]); });
+const FAC = {F: T.F, S: T.S, R: T.R};
+const LANG = T.langs;
+const ATT = {Y: T.attY, M: T.attM, N: T.attN, "?": T.attQ};
 const ORDER = {L: 0, S: 1, M: 2};
 const esc = s => String(s).replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 const fmtCP = m => m >= 1000 ? (m / 1000).toFixed(2) + "G" : Math.round(m) + "M";
-const facIcon = f => `<svg class="fac" role="img" aria-label="${f ? FAC[f] : "Faction unknown"}"><title>${f ? FAC[f] : "Faction unknown"}</title><use href="#i-${f || "U"}"/></svg>`;
-const indIcon = i => i ? `<span class="ind" title="Industry level ${i}">${i}</span>` : `<span class="ind none" title="Industry level unknown">?</span>`;
+const facIcon = f => `<svg class="fac" role="img" aria-label="${f ? FAC[f] : T.facUnknown}"><title>${f ? FAC[f] : T.facUnknown}</title><use href="#i-${f || "U"}"/></svg>`;
+const indIcon = i => i ? `<span class="ind" title="${T.indN(i)}">${i}</span>` : `<span class="ind none" title="${T.indUnknown}">?</span>`;
 const attDot = a => `<span class="att ${a === "?" ? "Q" : a}" title="${ATT[a]}" role="img" aria-label="${ATT[a]}"></span>`;
 const fmtTZ = z => (z > 0 ? "+" : z < 0 ? "−" : "±") + Math.floor(Math.abs(z)) + (Math.abs(z) % 1 ? ":30" : "");
 const tzText = people => {
   const c = {};
   people.forEach(p => { if (p.z != null) c[p.z] = (c[p.z] || 0) + 1; });
-  return "Time zones: " + Object.entries(c).sort((a, b) => b[1] - a[1] || a[0] - b[0])
-    .map(([z, k]) => `UTC${fmtTZ(+z)} ×${k}`).join(", ");
+  return T.tzList(Object.entries(c).sort((a, b) => b[1] - a[1] || a[0] - b[0])
+    .map(([z, k]) => `UTC${fmtTZ(+z)} ×${k}`).join(", "));
 };
 const norm = s => s.normalize("NFKC").toLowerCase().replace(/[\s•・\-_.]/g, "");
 
@@ -481,8 +540,8 @@ const avgCP = teams.reduce((s, t) => s + t.memberCP, 0) / teams.length;
 const maxCP = Math.max(...teams.map(t => t.memberCP));
 
 const LEDE = {
-  player: `${teams.length} teams for the upcoming events, with each team's leader and co-lead.`,
-  plan: `${DATA.length} players in ${teams.length} teams · draft of ${UPDATED}. Grouped by language first, then time zone and faction; CP balance checked last.`
+  player: T.ledePlayer(teams.length),
+  plan: T.ledePlan(DATA.length, teams.length, UPDATED)
 };
 
 const topLangs = (langs, n) => Object.entries(langs).sort((a, b) => b[1] - a[1]).slice(0, n)
@@ -491,11 +550,11 @@ const topLangs = (langs, n) => Object.entries(langs).sort((a, b) => b[1] - a[1])
 /* overview */
 document.getElementById("overview").innerHTML = teams.map(t => {
   const low = t.memberCP < avgCP * 0.85;
-  return `<tr data-team="${t.t}" tabindex="0" aria-label="Team ${t.t}, jump to card">
+  return `<tr data-team="${t.t}" tabindex="0" aria-label="${T.jumpTo(t.t)}">
     <td><span class="teamno">${t.t}</span></td>
     <td class="lead-cell"><b translate="no">${esc(t.lead.n)}</b><span translate="no">${esc(t.sup.n)}</span></td>
     <td class="r"><span class="hov" title="${tzText(t.people)}">${t.members.length}</span></td>
-    <td><div class="cpbar ${low ? "low" : ""}" title="Member CP ${fmtCP(t.memberCP)} (average ${fmtCP(avgCP)})">
+    <td><div class="cpbar ${low ? "low" : ""}" title="${T.cpTitle(fmtCP(t.memberCP), fmtCP(avgCP))}">
       <div class="track"><div class="fill" style="width:${(t.memberCP / maxCP * 100).toFixed(1)}%"></div>
       <div class="avg" style="left:${(avgCP / maxCP * 100).toFixed(1)}%"></div></div>
       <span class="v">${fmtCP(t.memberCP)}</span></div></td>
@@ -514,23 +573,23 @@ document.querySelectorAll("#overview tr").forEach(tr => {
 document.getElementById("teams").innerHTML = teams.map(t => `
   <section class="team card" id="team-${t.t}" aria-labelledby="h-${t.t}">
     <div class="team-head">
-      <div class="top"><span class="teamno" aria-label="Team ${t.t}">${t.t}</span>
+      <div class="top"><span class="teamno" aria-label="${T.teamN(t.t)}">${t.t}</span>
         <div class="owners"><h3 class="lead" id="h-${t.t}" translate="no">${esc(t.lead.n)}</h3>
-          <div class="co"><span class="sup" translate="no">${esc(t.sup.n)}</span> <span class="co-tag">(co-lead)</span></div></div></div>
+          <div class="co"><span class="sup" translate="no">${esc(t.sup.n)}</span> <span class="co-tag">(${T.coLead})</span></div></div></div>
       <div class="stats">
-        <span class="hov" title="${tzText(t.people)}">${t.members.length} members</span>
-        <span>Member CP <b>${fmtCP(t.memberCP)}</b></span>
-        <span>Avg <b>${fmtCP(t.avg)}</b></span>
-        <span class="attend"><span class="att Y"></span><span><b>${t.attend}</b> of ${t.members.length} attend</span></span>
+        <span class="hov" title="${tzText(t.people)}">${T.nMembers(t.members.length)}</span>
+        <span>${T.memberCP} <b>${fmtCP(t.memberCP)}</b></span>
+        <span>${T.avg} <b>${fmtCP(t.avg)}</b></span>
+        <span class="attend"><span class="att Y"></span><span>${T.attendOf(t.attend, t.members.length)}</span></span>
         <span class="mix">${["F","S","R"].map(f => `<span class="${t.mix[f] ? "" : "zero"}">${facIcon(f)}${t.mix[f]}</span>`).join("")}</span>
       </div>
     </div>
-    <div class="cols" aria-hidden="true"><span></span><span>Ind</span><span>Player</span><span>Lang</span><span></span><span>CP</span></div>
+    <div class="cols" aria-hidden="true"><span></span><span>${T.colInd}</span><span>${T.colPlayer}</span><span>${T.colLang}</span><span></span><span>${T.colCP}</span></div>
     <ul class="roster">${t.people.map(p => `
       <li class="${p.r}${p.r === "S" ? " divider" : ""}" data-id="${p.id}">
         ${facIcon(p.f)}${indIcon(p.i)}
-        <div class="who"><span class="name" translate="no" title="${p.z == null ? "Time zone unknown" : `UTC${fmtTZ(p.z)} · server reset at ${p.rt} local`}">${esc(p.n)}</span>${p.r === "L" ? '<span class="role">Leader</span>' : p.r === "S" ? '<span class="role S">Co-lead</span>' : ""}${p.x ? `<span class="note">${esc(p.x)}</span>` : ""}</div>
-        <span class="langs">${p.l.length ? p.l.map(l => `<span class="lang" title="${LANG[l] || l}">${l}</span>`).join("") : '<span class="lang" title="Unknown">?</span>'}</span>
+        <div class="who"><span class="name" translate="no" title="${p.z == null ? T.tzUnknown : T.tzName(fmtTZ(p.z), p.rt)}">${esc(p.n)}</span>${p.r === "L" ? `<span class="role">${T.leader}</span>` : p.r === "S" ? `<span class="role S">${T.coLeadTag}</span>` : ""}${p.x ? `<span class="note">${esc(p.x)}</span>` : ""}</div>
+        <span class="langs">${p.l.length ? p.l.map(l => `<span class="lang" title="${LANG[l] || l}">${l}</span>`).join("") : `<span class="lang" title="${T.unknown}">?</span>`}</span>
         ${attDot(p.a)}
         <span class="cp">${fmtCP(p.cp)}</span>
       </li>`).join("")}
@@ -544,7 +603,7 @@ facf.innerHTML = ["F","S","R"].map(f => `<button class="chip" type="button" data
 const langCounts = {};
 DATA.forEach(p => p.l.forEach(l => langCounts[l] = (langCounts[l] || 0) + 1));
 const langf = document.getElementById("langf");
-langf.innerHTML = `<option value="">All languages</option>` +
+langf.innerHTML = `<option value="">${T.allLangs}</option>` +
   Object.entries(langCounts).sort((a, b) => b[1] - a[1]).map(([l, c]) => `<option value="${l}">${LANG[l] || l} (${c})</option>`).join("");
 
 const jump = document.getElementById("jump");
@@ -576,7 +635,7 @@ function apply() {
     badge.textContent = hits;
   });
   document.getElementById("clear").hidden = !on;
-  document.getElementById("status").textContent = on ? `${total} of ${DATA.length} players match` : `${DATA.length} players`;
+  document.getElementById("status").textContent = on ? T.nMatch(total, DATA.length) : T.nPlayers(DATA.length);
 }
 document.getElementById("q").addEventListener("input", e => { state.q = norm(e.target.value.trim()); apply(); });
 facf.addEventListener("click", e => {
@@ -605,10 +664,10 @@ const byName = (a, b) => a.n.localeCompare(b.n, undefined, {sensitivity: "base"}
 const pteams = document.getElementById("pteams");
 pteams.innerHTML = teams.map(t => `
   <section class="pteam card" id="p-team-${t.t}">
-    <div class="pteam-head"><span class="teamno" aria-label="Team ${t.t}">${t.t}</span>
+    <div class="pteam-head"><span class="teamno" aria-label="${T.teamN(t.t)}">${t.t}</span>
       <div class="names">
         <div class="l1" translate="no">${esc(t.lead.n)}</div>
-        <div class="l2"><span translate="no">${esc(t.sup.n)}</span> <i>(co-lead)</i></div>
+        <div class="l2"><span translate="no">${esc(t.sup.n)}</span> <i>(${T.coLead})</i></div>
       </div></div>
     <ul class="pmembers">${[...t.members].sort(byName).map(p => `<li data-id="${p.id}" translate="no">${esc(p.n)}</li>`).join("")}</ul>
   </section>`).join("");
@@ -620,7 +679,7 @@ function setView(v, push) {
   document.getElementById("plan-view").hidden = v !== "plan";
   for (const [k, b] of Object.entries(tabs)) b.setAttribute("aria-selected", k === v);
   document.getElementById("lede").textContent = LEDE[v];
-  document.getElementById("title").textContent = v === "plan" ? "Team Compositions" : "ACL Teams";
+  document.getElementById("title").textContent = v === "plan" ? T.titlePlan : T.titlePlayer;
   if (push) {
     const u = new URL(location.href);
     if (v === "plan") u.searchParams.set("view", "plan"); else u.searchParams.delete("view");
@@ -637,7 +696,7 @@ const MOON = '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M21 14.5A9 9
 const SUN = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="12" r="4.5"/><path d="M12 2v2.5M12 19.5V22M2 12h2.5M19.5 12H22M4.9 4.9l1.8 1.8M17.3 17.3l1.8 1.8M4.9 19.1l1.8-1.8M17.3 6.7l1.8-1.8"/></svg>';
 function paintTheme() {
   const dark = document.documentElement.dataset.theme === "dark";
-  themeBtn.innerHTML = dark ? SUN + "Light" : MOON + "Dark";
+  themeBtn.innerHTML = dark ? SUN + T.light : MOON + T.dark;
 }
 themeBtn.addEventListener("click", () => {
   const dark = document.documentElement.dataset.theme !== "dark";
@@ -646,6 +705,16 @@ themeBtn.addEventListener("click", () => {
   paintTheme();
 });
 paintTheme();
+
+/* language switch: remembered per browser; reload re-renders every string */
+const langBtn = document.getElementById("langbtn");
+langBtn.textContent = T.switchTo;
+langBtn.lang = PAGE_LANG === "ko" ? "en" : "ko";
+langBtn.setAttribute("aria-label", T.switchAria);
+langBtn.addEventListener("click", () => {
+  try { localStorage.setItem("teams-lang", PAGE_LANG === "ko" ? "en" : "ko"); } catch (e) {}
+  location.reload();
+});
 </script>
 </body>
 </html>
