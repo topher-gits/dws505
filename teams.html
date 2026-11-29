@@ -224,31 +224,8 @@ td .tzs{flex-wrap:nowrap}
 [hidden]{display:none !important}
 
 /* ---- player view ---- */
-.finder{padding:18px 18px 16px;margin:18px 0 22px}
-.finder-label{display:block;font-size:17px;font-weight:800;margin-bottom:10px}
-.finder-label span{font-weight:600;color:var(--ink-dim)}
-.finder-input{width:100%;font:600 18px/1.2 inherit;color:var(--ink);background:var(--bg);
-  border:2px solid var(--line);border-radius:12px;padding:13px 15px}
-.finder-input:focus{border-color:var(--accent);outline:none}
-.finder-input::placeholder{color:var(--ink-faint);font-weight:500}
-#found:not(:empty){margin-top:14px}
-.hint{font-size:14px;color:var(--ink-dim);margin:0}
-.result{display:flex;gap:14px;align-items:flex-start;padding:14px;border-radius:12px;background:var(--lead-bg);margin-top:8px}
-.result + .result{margin-top:10px}
-.result .bignum{flex:none;width:58px;height:58px;border-radius:14px;background:var(--accent);color:var(--on-accent);
-  display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1}
-.result .bignum small{font-size:10px;font-weight:800;letter-spacing:.12em;text-transform:uppercase;opacity:.85}
-.result .bignum b{font-size:28px;font-weight:800}
-.result .who{display:block}
-.result .me{font-size:19px;font-weight:800;line-height:1.2;overflow-wrap:anywhere}
-.result .me small{font-size:13px;font-weight:600;color:var(--ink-dim)}
-.result .ldr{margin-top:6px;font-size:15px;line-height:1.5}
-.result .ldr b{font-weight:800}
-.result button{margin-top:8px;font:700 13px/1 inherit;color:var(--accent);background:none;border:0;padding:0;cursor:pointer;text-decoration:underline}
-.lbl{font-size:11px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:var(--ink-faint);margin-right:6px}
-.pteams{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:14px}
+.pteams{margin-top:18px;display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:14px}
 .pteam{padding:0;overflow:hidden}
-.pteam.mine{outline:3px solid var(--accent);outline-offset:-1px}
 .pteam-head{display:flex;gap:12px;align-items:center;padding:14px 16px;background:var(--panel-2);border-bottom:1px solid var(--line)}
 .pteam-head .teamno{width:40px;height:40px;font-size:20px;border-radius:10px;flex:none}
 .pteam-head .names{min-width:0}
@@ -257,9 +234,8 @@ td .tzs{flex-wrap:nowrap}
 .pteam-head .l2 i{font-style:normal;font-weight:500;color:var(--ink-faint)}
 .pmembers{list-style:none;margin:0;padding:10px 16px 14px;columns:2;column-gap:16px;font-size:15px}
 .pmembers li{padding:3px 0;break-inside:avoid;overflow-wrap:anywhere}
-.pmembers li.me{font-weight:800;background:color-mix(in srgb,var(--focus) 28%,transparent);border-radius:4px;padding:3px 4px;margin:0 -4px}
 .pcount{padding:0 16px 12px;font-size:12px;color:var(--ink-faint)}
-@media(max-width:440px){.pmembers{columns:1}.finder{padding:14px}}
+@media(max-width:440px){.pmembers{columns:1}}
 
 footer{margin-top:3em;padding-top:14px;border-top:1px solid var(--line);font-size:13px;color:var(--ink-faint)}
 @media(max-width:640px){
@@ -320,12 +296,6 @@ footer{margin-top:3em;padding-top:14px;border-top:1px solid var(--line);font-siz
 </header>
 
 <section id="player-view" role="tabpanel" aria-labelledby="tab-player">
-  <div class="finder card">
-    <label class="finder-label" for="me">Find your team <span>&middot; 내 팀 찾기 &middot; 查找你的队伍</span></label>
-    <input class="finder-input" id="me" type="search" autocomplete="off" spellcheck="false"
-           placeholder="Type your name &middot; 이름 입력 &middot; 输入名字">
-    <div id="found" aria-live="polite"></div>
-  </div>
   <div class="pteams" id="pteams"></div>
 </section>
 
@@ -512,7 +482,7 @@ const avgCP = teams.reduce((s, t) => s + t.memberCP, 0) / teams.length;
 const maxCP = Math.max(...teams.map(t => t.memberCP));
 
 const LEDE = {
-  player: `${teams.length} teams for the upcoming events. Find your name to see your team and who leads it.`,
+  player: `${teams.length} teams for the upcoming events, with each team's leader and co-lead.`,
   plan: `${DATA.length} players in ${teams.length} teams · draft of ${UPDATED}. Grouped by language first, then time zone and faction; CP balance checked last.`
 };
 
@@ -644,46 +614,6 @@ pteams.innerHTML = teams.map(t => `
     <ul class="pmembers">${[...t.members].sort(byName).map(p => `<li data-id="${p.id}" translate="no">${esc(p.n)}</li>`).join("")}</ul>
     <div class="pcount">${t.members.length + 2} players</div>
   </section>`).join("");
-
-const found = document.getElementById("found");
-const me = document.getElementById("me");
-function showMe() {
-  const q = norm(me.value.trim());
-  document.querySelectorAll(".pteam.mine").forEach(e => e.classList.remove("mine"));
-  document.querySelectorAll(".pmembers li.me").forEach(e => e.classList.remove("me"));
-  if (!q) { found.innerHTML = ""; return; }
-  const hits = DATA.filter(p => norm(p.n).includes(q)).sort((a, b) =>
-    (norm(a.n).startsWith(q) ? 0 : 1) - (norm(b.n).startsWith(q) ? 0 : 1) || byName(a, b)).slice(0, 4);
-  if (!hits.length) {
-    found.innerHTML = `<p class="hint">No player found &middot; 찾을 수 없음 &middot; 未找到. Try fewer letters, or ask your R4.</p>`;
-    return;
-  }
-  found.innerHTML = hits.map(p => {
-    const t = teams.find(x => x.t === p.t);
-    const role = p.r === "L" ? " <small>(leader)</small>" : p.r === "S" ? " <small>(co-lead)</small>" : "";
-    return `<div class="result">
-      <div class="bignum"><small>Team</small><b>${t.t}</b></div>
-      <div class="who">
-        <div class="me" translate="no">${esc(p.n)}${role}</div>
-        <div class="ldr"><span class="lbl">Leader &middot; 리더 &middot; 队长</span><b translate="no">${esc(t.lead.n)}</b><br>
-          <span class="lbl">Co-lead &middot; 부리더 &middot; 副队长</span><b translate="no">${esc(t.sup.n)}</b></div>
-        <button type="button" data-team="${t.t}">See your teammates &darr;</button>
-      </div></div>`;
-  }).join("");
-  if (hits.length === 1) {
-    document.getElementById("p-team-" + hits[0].t).classList.add("mine");
-    const li = pteams.querySelector(`li[data-id="${hits[0].id}"]`);
-    if (li) li.classList.add("me");
-  }
-}
-me.addEventListener("input", showMe);
-found.addEventListener("click", e => {
-  const b = e.target.closest("button[data-team]"); if (!b) return;
-  const card = document.getElementById("p-team-" + b.dataset.team);
-  document.querySelectorAll(".pteam.mine").forEach(c => c.classList.remove("mine"));
-  card.classList.add("mine");
-  card.scrollIntoView({block: "start"});
-});
 
 /* ---- view toggle: players by default, ?view=plan for R4 planning ---- */
 const tabs = {player: document.getElementById("tab-player"), plan: document.getElementById("tab-plan")};
