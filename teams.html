@@ -5,8 +5,8 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="color-scheme" content="light">
 <script>try{if(localStorage.getItem("teams-theme")==="dark")document.documentElement.dataset.theme="dark"}catch(e){}
-/* page language: saved choice, else Korean for Korean browsers, else English */
-var PAGE_LANG="en";try{PAGE_LANG=localStorage.getItem("teams-lang")||((navigator.languages||[navigator.language]).some(function(l){return /^ko/i.test(l)})?"ko":"en")}catch(e){}
+/* page language: saved choice, else Korean when the browser's preferred language is Korean, else English */
+var PAGE_LANG="en";try{PAGE_LANG=localStorage.getItem("teams-lang")||(/^ko/i.test((navigator.languages&&navigator.languages[0])||navigator.language||"")?"ko":"en")}catch(e){}
 if(PAGE_LANG!=="ko")PAGE_LANG="en";document.documentElement.lang=PAGE_LANG;</script>
 <title>ACL Teams</title>
 <style>
