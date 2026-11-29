@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="color-scheme" content="light">
 <script>try{if(localStorage.getItem("teams-theme")==="dark")document.documentElement.dataset.theme="dark"}catch(e){}</script>
-<title>ACL Team Compositions</title>
+<title>ACL Teams</title>
 <style>
 :root{
   --bg:#efe5d3;
@@ -216,6 +216,50 @@ td .tzs{flex-wrap:nowrap}
 .hit .name{background:color-mix(in srgb,var(--focus) 28%,transparent);border-radius:4px;padding:0 3px;margin:0 -3px}
 .team.no-hits{opacity:.55}
 
+/* ---- view toggle ---- */
+.views{display:inline-flex;margin-top:14px;padding:3px;background:var(--panel-2);border:1px solid var(--line);border-radius:12px}
+.views button{font:700 14px/1 inherit;color:var(--ink-dim);background:none;border:0;border-radius:9px;padding:9px 16px;cursor:pointer}
+.views button[aria-selected="true"]{background:var(--panel);color:var(--ink);box-shadow:var(--shadow);outline:1px solid var(--line)}
+[hidden]{display:none !important}
+
+/* ---- player view ---- */
+.finder{padding:18px 18px 16px;margin:18px 0 22px}
+.finder-label{display:block;font-size:17px;font-weight:800;margin-bottom:10px}
+.finder-label span{font-weight:600;color:var(--ink-dim)}
+.finder-input{width:100%;font:600 18px/1.2 inherit;color:var(--ink);background:var(--bg);
+  border:2px solid var(--line);border-radius:12px;padding:13px 15px}
+.finder-input:focus{border-color:var(--accent);outline:none}
+.finder-input::placeholder{color:var(--ink-faint);font-weight:500}
+#found:not(:empty){margin-top:14px}
+.hint{font-size:14px;color:var(--ink-dim);margin:0}
+.result{display:flex;gap:14px;align-items:flex-start;padding:14px;border-radius:12px;background:var(--lead-bg);margin-top:8px}
+.result + .result{margin-top:10px}
+.result .bignum{flex:none;width:58px;height:58px;border-radius:14px;background:var(--accent);color:var(--on-accent);
+  display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1}
+.result .bignum small{font-size:10px;font-weight:800;letter-spacing:.12em;text-transform:uppercase;opacity:.85}
+.result .bignum b{font-size:28px;font-weight:800}
+.result .who{display:block}
+.result .me{font-size:19px;font-weight:800;line-height:1.2;overflow-wrap:anywhere}
+.result .me small{font-size:13px;font-weight:600;color:var(--ink-dim)}
+.result .ldr{margin-top:6px;font-size:15px;line-height:1.5}
+.result .ldr b{font-weight:800}
+.result button{margin-top:8px;font:700 13px/1 inherit;color:var(--accent);background:none;border:0;padding:0;cursor:pointer;text-decoration:underline}
+.lbl{font-size:11px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:var(--ink-faint);margin-right:6px}
+.pteams{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:14px}
+.pteam{padding:0;overflow:hidden}
+.pteam.mine{outline:3px solid var(--accent);outline-offset:-1px}
+.pteam-head{display:flex;gap:12px;align-items:center;padding:14px 16px;background:var(--panel-2);border-bottom:1px solid var(--line)}
+.pteam-head .teamno{width:40px;height:40px;font-size:20px;border-radius:10px;flex:none}
+.pteam-head .names{min-width:0}
+.pteam-head .l1{font-size:18px;font-weight:800;line-height:1.2;overflow-wrap:anywhere}
+.pteam-head .l2{font-size:14px;font-weight:700;color:var(--ink-dim);overflow-wrap:anywhere}
+.pteam-head .l2 i{font-style:normal;font-weight:500;color:var(--ink-faint)}
+.pmembers{list-style:none;margin:0;padding:10px 16px 14px;columns:2;column-gap:16px;font-size:15px}
+.pmembers li{padding:3px 0;break-inside:avoid;overflow-wrap:anywhere}
+.pmembers li.me{font-weight:800;background:color-mix(in srgb,var(--focus) 28%,transparent);border-radius:4px;padding:3px 4px;margin:0 -4px}
+.pcount{padding:0 16px 12px;font-size:12px;color:var(--ink-faint)}
+@media(max-width:440px){.pmembers{columns:1}.finder{padding:14px}}
+
 footer{margin-top:3em;padding-top:14px;border-top:1px solid var(--line);font-size:13px;color:var(--ink-faint)}
 @media(max-width:640px){
   .bar{position:static}
@@ -262,11 +306,27 @@ footer{margin-top:3em;padding-top:14px;border-top:1px solid var(--line);font-siz
 
 <div class="page">
 <header>
-  <div class="eyebrow">505 &middot; ACL &middot; Team Plan</div>
-  <h1>Team Compositions</h1>
+  <div class="eyebrow">505 &middot; ACL &middot; Teams</div>
+  <h1 id="title">ACL Teams</h1>
   <button class="theme" id="theme" type="button" aria-label="Switch colour theme"></button>
   <p class="lede" id="lede"></p>
+  <div class="views" role="tablist" aria-label="View">
+    <button type="button" role="tab" id="tab-player" aria-controls="player-view">Players</button>
+    <button type="button" role="tab" id="tab-plan" aria-controls="plan-view">R4 planning</button>
+  </div>
 </header>
+
+<section id="player-view" role="tabpanel" aria-labelledby="tab-player">
+  <div class="finder card">
+    <label class="finder-label" for="me">Find your team <span>&middot; 내 팀 찾기 &middot; 查找你的队伍</span></label>
+    <input class="finder-input" id="me" type="search" autocomplete="off" spellcheck="false"
+           placeholder="Type your name &middot; 이름 입력 &middot; 输入名字">
+    <div id="found" aria-live="polite"></div>
+  </div>
+  <div class="pteams" id="pteams"></div>
+</section>
+
+<section id="plan-view" role="tabpanel" aria-labelledby="tab-plan" hidden>
 
 <div class="bar">
   <div class="controls">
@@ -306,6 +366,7 @@ footer{margin-top:3em;padding-top:14px;border-top:1px solid var(--line);font-siz
 
 <h2>Teams</h2>
 <div class="teams" id="teams"></div>
+</section>
 
 <footer>Draft from the ACL member survey (11/27) and the ACL R4 combat power list. APC CP is the main APC only.</footer>
 </div>
@@ -447,8 +508,10 @@ const teams = [...new Set(DATA.map(p => p.t))].sort((a, b) => a - b).map(t => {
 const avgCP = teams.reduce((s, t) => s + t.memberCP, 0) / teams.length;
 const maxCP = Math.max(...teams.map(t => t.memberCP));
 
-document.getElementById("lede").textContent =
-  `${DATA.length} players in ${teams.length} teams · draft of ${UPDATED}. Grouped by language first, then time zone and faction; CP balance checked last.`;
+const LEDE = {
+  player: `${teams.length} teams for the upcoming events. Find your name to see your team and who leads it.`,
+  plan: `${DATA.length} players in ${teams.length} teams · draft of ${UPDATED}. Grouped by language first, then time zone and faction; CP balance checked last.`
+};
 
 const topLangs = (langs, n) => Object.entries(langs).sort((a, b) => b[1] - a[1]).slice(0, n)
   .map(([l, c]) => `<span class="lang" title="${LANG[l] || l}: ${c}">${l}</span>`).join(" ");
@@ -564,6 +627,78 @@ document.getElementById("clear").addEventListener("click", () => {
   apply();
 });
 apply();
+
+/* ---- player view ---- */
+const byName = (a, b) => a.n.localeCompare(b.n, undefined, {sensitivity: "base"});
+const pteams = document.getElementById("pteams");
+pteams.innerHTML = teams.map(t => `
+  <section class="pteam card" id="p-team-${t.t}">
+    <div class="pteam-head"><span class="teamno" aria-label="Team ${t.t}">${t.t}</span>
+      <div class="names">
+        <div class="l1" translate="no">${esc(t.lead.n)}</div>
+        <div class="l2"><span translate="no">${esc(t.sup.n)}</span> <i>(co-lead)</i></div>
+      </div></div>
+    <ul class="pmembers">${[...t.members].sort(byName).map(p => `<li data-id="${p.id}" translate="no">${esc(p.n)}</li>`).join("")}</ul>
+    <div class="pcount">${t.members.length + 2} players</div>
+  </section>`).join("");
+
+const found = document.getElementById("found");
+const me = document.getElementById("me");
+function showMe() {
+  const q = norm(me.value.trim());
+  document.querySelectorAll(".pteam.mine").forEach(e => e.classList.remove("mine"));
+  document.querySelectorAll(".pmembers li.me").forEach(e => e.classList.remove("me"));
+  if (!q) { found.innerHTML = ""; return; }
+  const hits = DATA.filter(p => norm(p.n).includes(q)).sort((a, b) =>
+    (norm(a.n).startsWith(q) ? 0 : 1) - (norm(b.n).startsWith(q) ? 0 : 1) || byName(a, b)).slice(0, 4);
+  if (!hits.length) {
+    found.innerHTML = `<p class="hint">No player found &middot; 찾을 수 없음 &middot; 未找到. Try fewer letters, or ask your R4.</p>`;
+    return;
+  }
+  found.innerHTML = hits.map(p => {
+    const t = teams.find(x => x.t === p.t);
+    const role = p.r === "L" ? " <small>(leader)</small>" : p.r === "S" ? " <small>(co-lead)</small>" : "";
+    return `<div class="result">
+      <div class="bignum"><small>Team</small><b>${t.t}</b></div>
+      <div class="who">
+        <div class="me" translate="no">${esc(p.n)}${role}</div>
+        <div class="ldr"><span class="lbl">Leader &middot; 리더 &middot; 队长</span><b translate="no">${esc(t.lead.n)}</b><br>
+          <span class="lbl">Co-lead &middot; 부리더 &middot; 副队长</span><b translate="no">${esc(t.sup.n)}</b></div>
+        <button type="button" data-team="${t.t}">See your teammates &darr;</button>
+      </div></div>`;
+  }).join("");
+  if (hits.length === 1) {
+    document.getElementById("p-team-" + hits[0].t).classList.add("mine");
+    const li = pteams.querySelector(`li[data-id="${hits[0].id}"]`);
+    if (li) li.classList.add("me");
+  }
+}
+me.addEventListener("input", showMe);
+found.addEventListener("click", e => {
+  const b = e.target.closest("button[data-team]"); if (!b) return;
+  const card = document.getElementById("p-team-" + b.dataset.team);
+  document.querySelectorAll(".pteam.mine").forEach(c => c.classList.remove("mine"));
+  card.classList.add("mine");
+  card.scrollIntoView({block: "start"});
+});
+
+/* ---- view toggle: players by default, ?view=plan for R4 planning ---- */
+const tabs = {player: document.getElementById("tab-player"), plan: document.getElementById("tab-plan")};
+function setView(v, push) {
+  document.getElementById("player-view").hidden = v !== "player";
+  document.getElementById("plan-view").hidden = v !== "plan";
+  for (const [k, b] of Object.entries(tabs)) b.setAttribute("aria-selected", k === v);
+  document.getElementById("lede").textContent = LEDE[v];
+  document.getElementById("title").textContent = v === "plan" ? "Team Compositions" : "ACL Teams";
+  if (push) {
+    const u = new URL(location.href);
+    if (v === "plan") u.searchParams.set("view", "plan"); else u.searchParams.delete("view");
+    history.replaceState(null, "", u.pathname + u.search + u.hash);
+  }
+}
+tabs.player.addEventListener("click", () => setView("player", true));
+tabs.plan.addEventListener("click", () => setView("plan", true));
+setView(new URLSearchParams(location.search).get("view") === "plan" ? "plan" : "player", false);
 
 /* theme toggle: light by default, dark remembered per browser */
 const themeBtn = document.getElementById("theme");
