@@ -219,6 +219,18 @@ td .tzs{flex-wrap:nowrap}
 .dim-out{opacity:.22}
 .hit .name{background:color-mix(in srgb,var(--focus) 28%,transparent);border-radius:4px;padding:0 3px;margin:0 -3px}
 .team.no-hits{opacity:.55}
+.teams{grid-template-columns:1fr}
+.squads{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,430px),1fr))}
+.lead-cell .teamno{color:var(--on-accent);font-size:13px}
+.squad{min-width:0}
+.squad + .squad{border-left:1px solid var(--line)}
+.squad-head{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 12px;padding:8px 14px;border-bottom:1px solid var(--line-soft);font-size:12.5px;color:var(--ink-dim);font-variant-numeric:tabular-nums}
+.squad-head .sq{font-size:13px;font-weight:800;color:var(--accent);letter-spacing:.04em}
+.squad-head .sq span{color:var(--ink)}
+.squad-head b{color:var(--ink)}
+td.sqcell{white-space:normal}
+tr.first-sq td{border-top:2px solid var(--line)}
+tbody tr:first-child td{border-top:0}
 
 /* ---- view toggle ---- */
 .views{display:inline-flex;padding:3px;background:var(--panel-2);border:1px solid var(--line);border-radius:12px}
@@ -227,17 +239,28 @@ td .tzs{flex-wrap:nowrap}
 [hidden]{display:none !important}
 
 /* ---- player view ---- */
-.pteams{margin-top:18px;display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:14px}
-.pteam{padding:0;overflow:hidden}
-.pteam-head{display:flex;gap:12px;align-items:center;padding:14px 16px;background:var(--panel-2);border-bottom:1px solid var(--line)}
-.pteam-head .teamno{width:40px;height:40px;font-size:20px;border-radius:10px;flex:none}
-.pteam-head .names{min-width:0}
-.pteam-head .l1{font-size:18px;font-weight:800;line-height:1.2;overflow-wrap:anywhere}
-.pteam-head .l2{font-size:14px;font-weight:700;color:var(--ink-dim);overflow-wrap:anywhere}
-.pteam-head .l2 i{font-style:normal;font-weight:500;color:var(--ink-faint)}
-.pmembers{list-style:none;margin:0;padding:10px 16px 14px;columns:2;column-gap:16px;font-size:15px}
-.pmembers li{padding:3px 0;break-inside:avoid;overflow-wrap:anywhere}
-@media(max-width:440px){.pmembers{columns:1}}
+.tally{display:inline-block;margin:12px 0 0;padding:6px 16px;border-radius:999px;background:var(--accent);color:var(--on-accent);
+  font-size:13px;font-weight:800;letter-spacing:.08em;text-transform:uppercase}
+.pteams{margin-top:18px;display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,540px),1fr));gap:16px;align-items:start}
+.pteam{padding:0 0 6px;overflow:hidden}
+.pteam-head{display:flex;gap:12px;align-items:center;padding:14px 16px 12px}
+.pteam-head .teamno{width:44px;height:44px;font-size:22px;border-radius:11px;flex:none}
+.pteam-head .names{min-width:0;flex:1}
+.pteam-head .l0{font-size:11px;font-weight:800;letter-spacing:.14em;text-transform:uppercase;color:var(--accent)}
+.pteam-head .l1{font-size:20px;font-weight:800;line-height:1.2;overflow-wrap:anywhere}
+.pill{flex:none;align-self:flex-start;font-size:11.5px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;white-space:nowrap;
+  padding:5px 10px;border-radius:999px;background:var(--lead-bg);color:var(--accent)}
+:lang(ko) .tally,:lang(ko) .pteam-head .l0,:lang(ko) .eyebrow{letter-spacing:.02em}
+.psquads{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,250px),1fr))}
+.psquad{padding:0 16px 10px;min-width:0}
+.psquad + .psquad{border-left:1.5px solid var(--line)}
+.psquad-head{margin:0 0 6px;padding:6px 10px;border-radius:999px;background:var(--lead-bg);font-size:12.5px;font-weight:800;
+  letter-spacing:.04em;color:var(--accent);text-align:center;overflow-wrap:anywhere}
+.psquad-head .co{color:var(--ink)}
+.pmembers{list-style:none;margin:0;padding:2px 4px;columns:2 116px;column-gap:14px;font-size:14.5px}
+.pmembers li{padding:2px 0;break-inside:avoid;overflow-wrap:anywhere}
+.pmembers li.L,.pmembers li.S{font-weight:800}
+@media(max-width:600px){.psquad + .psquad{border-left:0;border-top:1.5px solid var(--line);padding-top:10px}}
 
 footer{margin-top:3em;padding-top:14px;border-top:1px solid var(--line);font-size:13px;color:var(--ink-faint)}
 @media(max-width:640px){
@@ -299,6 +322,7 @@ footer{margin-top:3em;padding-top:14px;border-top:1px solid var(--line);font-siz
 </header>
 
 <section id="player-view" role="tabpanel" aria-labelledby="tab-player">
+  <p class="tally" id="tally"></p>
   <div class="pteams" id="pteams"></div>
 </section>
 
@@ -332,7 +356,7 @@ footer{margin-top:3em;padding-top:14px;border-top:1px solid var(--line);font-siz
 <div class="card tablewrap">
   <table>
     <thead><tr>
-      <th data-i18n="thTeam">Team</th><th data-i18n="thLeads">Leader / Co-lead</th><th class="r" data-i18n="thMembers">Members</th>
+      <th data-i18n="thTeam">Team</th><th data-i18n="thSquad">Squad</th><th class="r" data-i18n="thMembers">Members</th>
       <th data-i18n="memberCP">Member CP</th><th class="r" data-i18n="avg">Avg</th><th data-i18n="thAttend">Attend both</th><th data-i18n="thFactions">Factions</th><th data-i18n="thLangs">Languages</th>
     </tr></thead>
     <tbody id="overview"></tbody>
@@ -348,114 +372,116 @@ footer{margin-top:3em;padding-top:14px;border-top:1px solid var(--line);font-siz
 </div>
 
 <script>
-const UPDATED = "2026-11-28";
+const UPDATED = "2026-12-01";
 // t team, r role (L leader / S support / M member), n name, cp main APC CP in millions,
 // i industry level, f faction (F/S/R), l languages, a attendance (Y both, M some, N none, ? no answer), x note,
 // z UTC offset in hours (from local time at the 02:00 UTC server reset), rt local reset time
 const DATA = [
-{"t":1,"r":"L","n":"Bubbles • T 泡泡","cp":11500.0,"i":8,"f":"F","l":["EN","ZH"],"a":"Y","x":"","z":7.0,"rt":"9:00 AM"},
-{"t":1,"r":"S","n":"아가씨MissThevain","cp":1630.0,"i":7,"f":"S","l":["EN"],"a":"Y","x":"","z":-6.0,"rt":"8:00 PM"},
-{"t":1,"r":"M","n":"輕鬆玩勒","cp":2220.0,"i":8,"f":"F","l":["ZH"],"a":"Y","x":"","z":8.0,"rt":"10:00 AM"},
-{"t":1,"r":"M","n":"LRPete","cp":1620.0,"i":8,"f":"F","l":["EN"],"a":"Y","x":"","z":7.0,"rt":"9:00 AM"},
-{"t":1,"r":"M","n":"Nabi 娜比","cp":1380.0,"i":8,"f":"F","l":["ZH"],"a":"N","x":"","z":8.0,"rt":"10:00 AM"},
-{"t":1,"r":"M","n":"maomao","cp":1320.0,"i":7,"f":"F","l":["EN"],"a":"Y","x":"","z":8.0,"rt":"10:00 AM"},
-{"t":1,"r":"M","n":"alaa h r z","cp":991.37,"i":6,"f":"F","l":["EN"],"a":"Y","x":"","z":4.0,"rt":"6:00 AM"},
-{"t":1,"r":"M","n":"Silent P","cp":946.46,"i":6,"f":"F","l":["EN"],"a":"Y","x":"","z":7.0,"rt":"9:00 AM"},
-{"t":1,"r":"M","n":"x-x","cp":787.17,"i":5,"f":"F","l":["ZH"],"a":"M","x":"","z":-5.0,"rt":"9:00 PM"},
-{"t":1,"r":"M","n":"LOTOS","cp":699.69,"i":5,"f":"F","l":["EN"],"a":"Y","x":"","z":4.0,"rt":"6:00 AM"},
-{"t":1,"r":"M","n":"Kence0550","cp":674.33,"i":5,"f":"F","l":["EN"],"a":"Y","x":"","z":8.0,"rt":"10:00 AM"},
-{"t":1,"r":"M","n":"Zoleen","cp":519.27,"i":5,"f":"F","l":["EN"],"a":"Y","x":"","z":7.0,"rt":"9:00 AM"},
-{"t":1,"r":"M","n":"Baby Mama","cp":514.14,"i":4,"f":"F","l":["EN","ID"],"a":"Y","x":"","z":7.0,"rt":"9:00 AM"},
-{"t":1,"r":"M","n":"Chino ax","cp":314.62,"i":5,"f":"F","l":["EN","ES"],"a":"Y","x":"","z":5.5,"rt":"7:42 AM"},
-{"t":2,"r":"L","n":"DUFFYY","cp":8060.0,"i":8,"f":"S","l":["KO"],"a":"Y","x":"","z":7.0,"rt":"9:00 AM"},
-{"t":2,"r":"S","n":"죨죨죨 DÏNÖ","cp":1600.0,"i":7,"f":"S","l":["KO"],"a":"Y","x":"","z":9.0,"rt":"11:00 AM"},
-{"t":2,"r":"M","n":"Azak","cp":2610.0,"i":8,"f":"","l":["KO"],"a":"?","x":"","z":9.0,"rt":"11:00 AM"},
-{"t":2,"r":"M","n":"tana2020","cp":1950.0,"i":8,"f":"F","l":["EN","JA"],"a":"Y","x":"","z":9.0,"rt":"11:00 AM"},
-{"t":2,"r":"M","n":"Sea-Monkey","cp":1780.0,"i":8,"f":"S","l":["EN","KO"],"a":"Y","x":"","z":9.0,"rt":"11:00 AM"},
-{"t":2,"r":"M","n":"Jin Sn0w Ice","cp":1430.0,"i":8,"f":"F","l":["KO"],"a":"Y","x":"","z":9.0,"rt":"11:00 AM"},
-{"t":5,"r":"M","n":"FANấm","cp":1140.0,"i":7,"f":"R","l":["EN"],"a":"Y","x":"","z":7.0,"rt":"9:00 AM"},
-{"t":5,"r":"M","n":"TheFunkySatan","cp":1120.0,"i":6,"f":"S","l":["EN"],"a":"Y","x":"","z":5.5,"rt":"7:30 AM"},
-{"t":2,"r":"M","n":"dragon ston","cp":689.18,"i":6,"f":"F","l":["KO"],"a":"Y","x":"","z":9.0,"rt":"11:00 AM"},
-{"t":2,"r":"M","n":"어리둥절 Seal","cp":571.11,"i":4,"f":"F","l":["KO"],"a":"Y","x":"","z":9.0,"rt":"11:00 AM"},
-{"t":3,"r":"L","n":"ZEGWolf","cp":7440.0,"i":8,"f":"F","l":["EN"],"a":"M","x":"","z":-6.0,"rt":"8:00 PM"},
-{"t":3,"r":"S","n":"SARHWolf","cp":1570.0,"i":8,"f":"S","l":["EN","PT","ES","FR"],"a":"Y","x":"","z":-3.0,"rt":"11:00 PM"},
-{"t":3,"r":"M","n":"Shiba Goku","cp":1450.0,"i":7,"f":"F","l":["EN","PT","ES"],"a":"M","x":"","z":-4.0,"rt":"10:00 PM"},
-{"t":3,"r":"M","n":"SuperTramp","cp":1350.0,"i":7,"f":"R","l":["EN","FR"],"a":"M","x":"","z":1.0,"rt":"3:00 AM"},
-{"t":3,"r":"M","n":"Am369","cp":1250.0,"i":8,"f":"F","l":["EN","DE"],"a":"Y","x":"","z":1.0,"rt":"3:00 AM"},
-{"t":3,"r":"M","n":"RENATA","cp":1160.0,"i":7,"f":"F","l":["EN","PT","ES","FR"],"a":"Y","x":"","z":-3.0,"rt":"11:00 PM"},
-{"t":3,"r":"M","n":"aRtHuR fLeCk","cp":1090.0,"i":5,"f":"F","l":[],"a":"Y","x":"","z":1.0,"rt":"3:00 AM"},
-{"t":3,"r":"M","n":"Hippy","cp":1000.0,"i":6,"f":"F","l":["EN"],"a":"M","x":"","z":-5.0,"rt":"9:00 PM"},
-{"t":3,"r":"M","n":"hathai","cp":867.02,"i":7,"f":"F","l":["EN","ES","TH"],"a":"M","x":"","z":-5.0,"rt":"9:00 PM"},
-{"t":3,"r":"M","n":"MALiK 马利克","cp":739.12,"i":6,"f":"F","l":["EN","KO","ZH","PT"],"a":"Y","x":"","z":3.0,"rt":"5:00 AM"},
-{"t":3,"r":"M","n":"Sunder","cp":536.12,"i":4,"f":"R","l":["PT"],"a":"M","x":"","z":-3.0,"rt":"11:00 PM"},
-{"t":8,"r":"M","n":"돌았Koong","cp":492.82,"i":5,"f":"F","l":["EN","KO"],"a":"M","x":"","z":-8.0,"rt":"6:00 PM"},
-{"t":4,"r":"L","n":"D龙","cp":4640.0,"i":8,"f":"S","l":["EN","ZH"],"a":"Y","x":"","z":7.0,"rt":"9:00 AM"},
-{"t":4,"r":"S","n":"Chief Liu劉課長","cp":1460.0,"i":7,"f":"F","l":["EN","KO","ZH"],"a":"Y","x":"","z":8.0,"rt":"10:00 AM"},
-{"t":4,"r":"M","n":"• Bae •","cp":1490.0,"i":7,"f":"F","l":["EN"],"a":"Y","x":"","z":8.0,"rt":"10:00 AM"},
-{"t":4,"r":"M","n":"nwmilk","cp":1460.0,"i":7,"f":"S","l":["EN","ZH"],"a":"Y","x":"","z":8.0,"rt":"10:00 AM"},
-{"t":4,"r":"M","n":"Đoàn Dự","cp":1390.0,"i":7,"f":"S","l":["VI"],"a":"?","x":"","z":7.0,"rt":"9:00 AM"},
-{"t":4,"r":"M","n":"Shodi","cp":1300.0,"i":6,"f":"S","l":["EN","AR"],"a":"Y","x":"","z":4.0,"rt":"6:00 AM"},
-{"t":4,"r":"M","n":"Abao4488","cp":1050.0,"i":7,"f":"F","l":["EN","ZH"],"a":"Y","x":"","z":8.0,"rt":"10:00 AM"},
-{"t":4,"r":"M","n":"Last-Call","cp":1020.0,"i":5,"f":"F","l":["EN"],"a":"Y","x":"","z":8.0,"rt":"10:00 AM"},
-{"t":4,"r":"M","n":"Cats EYE","cp":925.95,"i":5,"f":"F","l":["EN"],"a":"Y","x":"","z":8.0,"rt":"10:00 AM"},
-{"t":4,"r":"M","n":"Euyueuy 我酱","cp":910.96,"i":5,"f":"","l":["ZH"],"a":"?","x":"","z":8.0,"rt":"10:00 AM"},
-{"t":4,"r":"M","n":"N a N a","cp":723.37,"i":5,"f":"F","l":["VI"],"a":"Y","x":"","z":7.0,"rt":"9:00 AM"},
-{"t":4,"r":"M","n":"Long Ngạo Thên","cp":643.67,"i":5,"f":"","l":["VI"],"a":"?","x":"","z":7.0,"rt":"9:00 AM"},
-{"t":4,"r":"M","n":"Ti-Ducky","cp":549.48,"i":5,"f":"R","l":["EN","VI"],"a":"Y","x":"","z":7.0,"rt":"9:00 AM"},
-{"t":4,"r":"M","n":"Yaee","cp":505.59,"i":4,"f":"S","l":["EN"],"a":"M","x":"","z":7.0,"rt":"9:00 AM"},
-{"t":5,"r":"L","n":"Badger 고양이","cp":2710.0,"i":8,"f":"S","l":["EN"],"a":"M","x":"","z":-5.0,"rt":"9:00 PM"},
-{"t":5,"r":"S","n":"EmsBar","cp":869.81,"i":5,"f":"S","l":["EN","PT","ES"],"a":"Y","x":"","z":-6.0,"rt":"8:00 PM"},
-{"t":5,"r":"M","n":"MELLI 美麗","cp":1660.0,"i":8,"f":"F","l":["EN","ZH","ES"],"a":"Y","x":"","z":-6.0,"rt":"8:00 PM"},
-{"t":5,"r":"M","n":"Gumbo","cp":1650.0,"i":8,"f":"F","l":["EN","ES"],"a":"M","x":"","z":-5.0,"rt":"9:00 PM"},
-{"t":5,"r":"M","n":"Mazar2026","cp":1470.0,"i":7,"f":"F","l":["ES"],"a":"Y","x":"","z":-5.0,"rt":"9:00 PM"},
-{"t":2,"r":"M","n":"nyobot - cat","cp":1000.0,"i":7,"f":"S","l":["EN","ZH"],"a":"Y","x":"","z":-8.0,"rt":"6:00 PM"},
-{"t":5,"r":"M","n":"Sonic MX","cp":777.99,"i":5,"f":"S","l":["PT"],"a":"M","x":"","z":-4.0,"rt":"10:00 PM"},
-{"t":5,"r":"M","n":"Kizer J Max","cp":769.12,"i":5,"f":"F","l":["PT"],"a":"M","x":"","z":-4.0,"rt":"10:00 PM"},
-{"t":2,"r":"M","n":"YaZï 내말이","cp":600.04,"i":6,"f":"S","l":["EN","KO"],"a":"Y","x":"","z":-6.0,"rt":"8:00 PM"},
-{"t":5,"r":"M","n":"LAni","cp":555.96,"i":4,"f":"S","l":["EN"],"a":"N","x":"","z":-5.0,"rt":"9:00 PM"},
-{"t":6,"r":"L","n":"Mokamimo","cp":2760.0,"i":8,"f":"F","l":["EN","DE"],"a":"M","x":"","z":1.0,"rt":"3:00 AM"},
-{"t":6,"r":"S","n":"õX¥ƶαurus","cp":1430.0,"i":7,"f":"F","l":["EN"],"a":"M","x":"","z":0.0,"rt":"2:00 AM"},
-{"t":6,"r":"M","n":"Escorbia","cp":1340.0,"i":6,"f":"F","l":["DE"],"a":"N","x":"","z":1.0,"rt":"3:00 AM"},
-{"t":6,"r":"M","n":"Yannalee","cp":1300.0,"i":8,"f":"F","l":["EN","ES"],"a":"Y","x":"","z":4.0,"rt":"6:00 AM"},
-{"t":6,"r":"M","n":"摩登Folden","cp":1280.0,"i":7,"f":"F","l":["EN"],"a":"M","x":"","z":2.0,"rt":"4:00 AM"},
-{"t":6,"r":"M","n":"Corporal Conner","cp":1220.0,"i":6,"f":"F","l":["EN","DE"],"a":"?","x":"","z":1.0,"rt":"3:00 AM"},
-{"t":6,"r":"M","n":"FiRaR","cp":1130.0,"i":6,"f":"S","l":["TR"],"a":"Y","x":"","z":3.0,"rt":"5:00 AM"},
-{"t":6,"r":"M","n":"тнеяα","cp":1000.0,"i":7,"f":"S","l":["EN"],"a":"Y","x":"","z":2.0,"rt":"4:00 AM"},
-{"t":6,"r":"M","n":"Kitten Moka","cp":927.85,"i":5,"f":"F","l":["EN","DE"],"a":"M","x":"","z":1.0,"rt":"3:00 AM"},
-{"t":6,"r":"M","n":"Nesuƨ","cp":849.5,"i":6,"f":"F","l":["EN","TR"],"a":"Y","x":"","z":3.0,"rt":"5:00 AM"},
-{"t":6,"r":"M","n":"2eSToO","cp":765.08,"i":5,"f":"F","l":["EN"],"a":"Y","x":"","z":2.0,"rt":"4:00 AM"},
-{"t":6,"r":"M","n":"Spurga01","cp":749.06,"i":5,"f":"S","l":["EN"],"a":"Y","x":"","z":2.0,"rt":"4:00 AM"},
-{"t":6,"r":"M","n":"Marmara","cp":672.47,"i":5,"f":"F","l":["EN","DE"],"a":"Y","x":"","z":2.0,"rt":"4:00 AM"},
-{"t":6,"r":"M","n":"Da Grimmm","cp":596.67,"i":5,"f":"F","l":["EN"],"a":"M","x":"","z":3.0,"rt":"5:00 AM"},
-{"t":7,"r":"L","n":"Maugarita","cp":2610.0,"i":8,"f":"S","l":["KO"],"a":"Y","x":"","z":9.0,"rt":"11:00 AM"},
-{"t":7,"r":"S","n":"Hisss","cp":2640.0,"i":8,"f":"F","l":["KO"],"a":"Y","x":"","z":9.0,"rt":"11:00 AM"},
-{"t":7,"r":"M","n":"SARDINE","cp":2070.0,"i":8,"f":"F","l":["KO"],"a":"Y","x":"","z":9.0,"rt":"11:00 AM"},
-{"t":7,"r":"M","n":"Green Zombie","cp":1960.0,"i":8,"f":"S","l":["KO"],"a":"Y","x":"","z":9.0,"rt":"11:00 AM"},
-{"t":7,"r":"M","n":"약간 KingCa","cp":1730.0,"i":8,"f":"S","l":["KO"],"a":"Y","x":"","z":9.0,"rt":"11:00 AM"},
-{"t":7,"r":"M","n":"YaZi","cp":1730,"i":8,"f":"S","l":["KO"],"a":"Y","x":"","z":9.0,"rt":"11:00 AM"},
-{"t":7,"r":"M","n":"Darktrace","cp":1060.0,"i":6,"f":"S","l":["KO"],"a":"Y","x":"","z":9.0,"rt":"11:00 AM"},
-{"t":7,"r":"M","n":"YaŻi 눈송이Snöw","cp":930.52,"i":6,"f":"S","l":["KO"],"a":"Y","x":"","z":9.0,"rt":"11:00 AM"},
-{"t":7,"r":"M","n":"구연산중독자","cp":869.11,"i":5,"f":"S","l":["KO"],"a":"N","x":"","z":9.0,"rt":"11:00 AM"},
-{"t":7,"r":"M","n":"Jennifer","cp":782.89,"i":6,"f":"F","l":["EN","KO"],"a":"Y","x":"","z":9.0,"rt":"11:00 AM"},
-{"t":7,"r":"M","n":"깐 Dolkkan","cp":773.02,"i":5,"f":"F","l":["KO"],"a":"Y","x":"","z":9.0,"rt":"11:00 AM"},
-{"t":8,"r":"L","n":"TT떵이","cp":3030.0,"i":8,"f":"S","l":["KO"],"a":"Y","x":"","z":9.0,"rt":"11:00 AM"},
-{"t":8,"r":"S","n":"luuucy","cp":1760.0,"i":8,"f":"S","l":["KO"],"a":"Y","x":"","z":9.0,"rt":"11:00 AM"},
-{"t":8,"r":"M","n":"킹받MING","cp":2700.0,"i":8,"f":"S","l":["KO"],"a":"Y","x":"","z":8.0,"rt":"10:00 AM"},
-{"t":8,"r":"M","n":"DALMORE","cp":1900.0,"i":8,"f":"S","l":["KO"],"a":"?","x":"","z":9.0,"rt":"11:00 AM"},
-{"t":8,"r":"M","n":"하나둘셋123","cp":1700.0,"i":8,"f":"S","l":["KO"],"a":"Y","x":"","z":9.0,"rt":"11:00 AM"},
-{"t":8,"r":"M","n":"DalBong","cp":1690.0,"i":8,"f":"F","l":["KO"],"a":"Y","x":"","z":9.0,"rt":"11:00 AM"},
-{"t":8,"r":"M","n":"YaZï","cp":1060.0,"i":5,"f":"F","l":["KO"],"a":"Y","x":"","z":9.0,"rt":"11:00 AM"},
-{"t":8,"r":"M","n":"WARM 햇살","cp":894.96,"i":5,"f":"F","l":["KO"],"a":"Y","x":"","z":9.0,"rt":"11:00 AM"},
-{"t":8,"r":"M","n":"Pömpöm푸린","cp":610.16,"i":5,"f":"F","l":["KO"],"a":"Y","x":"","z":9.0,"rt":"11:00 AM"},
-{"t":8,"r":"M","n":"Hwiijya","cp":585.64,"i":5,"f":"","l":[],"a":"?","x":"","z":null,"rt":""}
+{"t":1,"r":"L","n":"Bubbles • T 泡泡","cp":11500.0,"i":8,"f":"F","l":["EN","ZH"],"a":"Y","x":"","z":7.0,"rt":"9:00 AM","s":1},
+{"t":1,"r":"S","n":"아가씨MissThevain","cp":1630.0,"i":7,"f":"S","l":["EN"],"a":"Y","x":"","z":-6.0,"rt":"8:00 PM","s":1},
+{"t":1,"r":"M","n":"LRPete","cp":1620.0,"i":8,"f":"F","l":["EN"],"a":"Y","x":"","z":7.0,"rt":"9:00 AM","s":1},
+{"t":1,"r":"M","n":"Chief Liu劉課長","cp":1460.0,"i":7,"f":"F","l":["EN","KO","ZH"],"a":"Y","x":"","z":8.0,"rt":"10:00 AM","s":1},
+{"t":1,"r":"M","n":"maomao","cp":1320.0,"i":7,"f":"F","l":["EN"],"a":"Y","x":"","z":8.0,"rt":"10:00 AM","s":1},
+{"t":1,"r":"M","n":"alaa h r z","cp":991.37,"i":6,"f":"F","l":["EN"],"a":"Y","x":"","z":4.0,"rt":"6:00 AM","s":1},
+{"t":1,"r":"M","n":"Silent P","cp":946.46,"i":6,"f":"F","l":["EN"],"a":"Y","x":"","z":7.0,"rt":"9:00 AM","s":1},
+{"t":1,"r":"M","n":"x-x","cp":787.17,"i":5,"f":"F","l":["ZH"],"a":"M","x":"","z":-5.0,"rt":"9:00 PM","s":1},
+{"t":1,"r":"M","n":"LOTOS","cp":699.69,"i":5,"f":"F","l":["EN"],"a":"Y","x":"","z":4.0,"rt":"6:00 AM","s":1},
+{"t":1,"r":"M","n":"Kence0550","cp":674.33,"i":5,"f":"F","l":["EN"],"a":"Y","x":"","z":8.0,"rt":"10:00 AM","s":1},
+{"t":1,"r":"M","n":"Zoleen","cp":519.27,"i":5,"f":"F","l":["EN"],"a":"Y","x":"","z":7.0,"rt":"9:00 AM","s":1},
+{"t":1,"r":"M","n":"Baby Mama","cp":514.14,"i":4,"f":"F","l":["EN","ID"],"a":"Y","x":"","z":7.0,"rt":"9:00 AM","s":1},
+{"t":2,"r":"L","n":"DUFFYY","cp":8060.0,"i":8,"f":"S","l":["KO"],"a":"Y","x":"","z":7.0,"rt":"9:00 AM","s":1},
+{"t":2,"r":"S","n":"죨죨죨 DÏNÖ","cp":1600.0,"i":7,"f":"S","l":["KO"],"a":"Y","x":"","z":9.0,"rt":"11:00 AM","s":1},
+{"t":2,"r":"M","n":"Green Zombie","cp":1960.0,"i":8,"f":"S","l":["KO"],"a":"Y","x":"","z":9.0,"rt":"11:00 AM","s":1},
+{"t":2,"r":"M","n":"tana2020","cp":1950.0,"i":8,"f":"F","l":["EN","JA"],"a":"Y","x":"","z":9.0,"rt":"11:00 AM","s":1},
+{"t":2,"r":"M","n":"DALMORE","cp":1900.0,"i":8,"f":"S","l":["KO"],"a":"?","x":"","z":9.0,"rt":"11:00 AM","s":1},
+{"t":2,"r":"M","n":"Sea-Monkey","cp":1780.0,"i":8,"f":"S","l":["EN","KO"],"a":"Y","x":"","z":9.0,"rt":"11:00 AM","s":1},
+{"t":2,"r":"M","n":"약간 KingCa","cp":1730.0,"i":8,"f":"S","l":["KO"],"a":"Y","x":"","z":9.0,"rt":"11:00 AM","s":1},
+{"t":2,"r":"M","n":"YaZi","cp":1730,"i":8,"f":"S","l":["KO"],"a":"Y","x":"","z":9.0,"rt":"11:00 AM","s":1},
+{"t":2,"r":"M","n":"하나둘셋123","cp":1700.0,"i":8,"f":"S","l":["KO"],"a":"Y","x":"","z":9.0,"rt":"11:00 AM","s":1},
+{"t":2,"r":"M","n":"DalBong","cp":1690.0,"i":8,"f":"F","l":["KO"],"a":"Y","x":"","z":9.0,"rt":"11:00 AM","s":1},
+{"t":2,"r":"M","n":"Jin Sn0w Ice","cp":1430.0,"i":8,"f":"F","l":["KO"],"a":"Y","x":"","z":9.0,"rt":"11:00 AM","s":1},
+{"t":2,"r":"M","n":"YaZï","cp":1060.0,"i":5,"f":"F","l":["KO"],"a":"Y","x":"","z":9.0,"rt":"11:00 AM","s":1},
+{"t":2,"r":"M","n":"nyobot - cat","cp":1000.0,"i":7,"f":"S","l":["EN","ZH"],"a":"Y","x":"","z":-8.0,"rt":"6:00 PM","s":1},
+{"t":2,"r":"S","n":"luuucy","cp":1760.0,"i":8,"f":"S","l":["KO"],"a":"Y","x":"","z":9.0,"rt":"11:00 AM","s":2},
+{"t":2,"r":"M","n":"YaŻi 눈송이Snöw","cp":930.52,"i":6,"f":"S","l":["KO"],"a":"Y","x":"","z":9.0,"rt":"11:00 AM","s":2},
+{"t":2,"r":"M","n":"WARM 햇살","cp":894.96,"i":5,"f":"F","l":["KO"],"a":"Y","x":"","z":9.0,"rt":"11:00 AM","s":2},
+{"t":2,"r":"M","n":"구연산중독자","cp":869.11,"i":5,"f":"S","l":["KO"],"a":"N","x":"","z":9.0,"rt":"11:00 AM","s":2},
+{"t":2,"r":"M","n":"Jennifer","cp":782.89,"i":6,"f":"F","l":["EN","KO"],"a":"Y","x":"","z":9.0,"rt":"11:00 AM","s":2},
+{"t":2,"r":"M","n":"깐 Dolkkan","cp":773.02,"i":5,"f":"F","l":["KO"],"a":"Y","x":"","z":9.0,"rt":"11:00 AM","s":2},
+{"t":2,"r":"M","n":"dragon ston","cp":689.18,"i":6,"f":"F","l":["KO"],"a":"Y","x":"","z":9.0,"rt":"11:00 AM","s":2},
+{"t":2,"r":"M","n":"Pömpöm푸린","cp":610.16,"i":5,"f":"F","l":["KO"],"a":"Y","x":"","z":9.0,"rt":"11:00 AM","s":2},
+{"t":2,"r":"M","n":"YaZï 내말이","cp":600.04,"i":6,"f":"S","l":["EN","KO"],"a":"Y","x":"","z":-6.0,"rt":"8:00 PM","s":2},
+{"t":2,"r":"M","n":"Hwiijya","cp":585.64,"i":5,"f":"","l":[],"a":"?","x":"","z":null,"rt":"","s":2},
+{"t":2,"r":"M","n":"어리둥절 Seal","cp":571.11,"i":4,"f":"F","l":["KO"],"a":"Y","x":"","z":9.0,"rt":"11:00 AM","s":2},
+{"t":2,"r":"M","n":"Ti-Ducky","cp":549.48,"i":5,"f":"R","l":["EN","VI"],"a":"Y","x":"","z":7.0,"rt":"9:00 AM","s":2},
+{"t":2,"r":"M","n":"Yaee","cp":505.59,"i":4,"f":"S","l":["EN"],"a":"M","x":"","z":7.0,"rt":"9:00 AM","s":2},
+{"t":2,"r":"M","n":"돌았Koong","cp":492.82,"i":5,"f":"F","l":["EN","KO"],"a":"M","x":"","z":-8.0,"rt":"6:00 PM","s":2},
+{"t":3,"r":"L","n":"ZEGWolf","cp":7440.0,"i":8,"f":"F","l":["EN"],"a":"M","x":"","z":-6.0,"rt":"8:00 PM","s":1},
+{"t":3,"r":"S","n":"SARHWolf","cp":1570.0,"i":8,"f":"S","l":["EN","PT","ES","FR"],"a":"Y","x":"","z":-3.0,"rt":"11:00 PM","s":1},
+{"t":3,"r":"M","n":"Gumbo","cp":1650.0,"i":8,"f":"F","l":["EN","ES"],"a":"M","x":"","z":-5.0,"rt":"9:00 PM","s":1},
+{"t":3,"r":"M","n":"Shiba Goku","cp":1450.0,"i":7,"f":"F","l":["EN","PT","ES"],"a":"M","x":"","z":-4.0,"rt":"10:00 PM","s":1},
+{"t":3,"r":"M","n":"SuperTramp","cp":1350.0,"i":7,"f":"R","l":["EN","FR"],"a":"M","x":"","z":1.0,"rt":"3:00 AM","s":1},
+{"t":3,"r":"M","n":"Escorbia","cp":1340.0,"i":6,"f":"F","l":["DE"],"a":"N","x":"","z":1.0,"rt":"3:00 AM","s":1},
+{"t":3,"r":"M","n":"Yannalee","cp":1300.0,"i":8,"f":"F","l":["EN","ES"],"a":"Y","x":"","z":4.0,"rt":"6:00 AM","s":1},
+{"t":3,"r":"M","n":"Am369","cp":1250.0,"i":8,"f":"F","l":["EN","DE"],"a":"Y","x":"","z":1.0,"rt":"3:00 AM","s":1},
+{"t":3,"r":"M","n":"Corporal Conner","cp":1220.0,"i":6,"f":"F","l":["EN","DE"],"a":"?","x":"","z":1.0,"rt":"3:00 AM","s":1},
+{"t":3,"r":"M","n":"RENATA","cp":1160.0,"i":7,"f":"F","l":["EN","PT","ES","FR"],"a":"Y","x":"","z":-3.0,"rt":"11:00 PM","s":1},
+{"t":3,"r":"M","n":"FiRaR","cp":1130.0,"i":6,"f":"S","l":["TR"],"a":"Y","x":"","z":3.0,"rt":"5:00 AM","s":1},
+{"t":3,"r":"M","n":"TheFunkySatan","cp":1120.0,"i":6,"f":"S","l":["EN"],"a":"Y","x":"","z":5.5,"rt":"7:30 AM","s":1},
+{"t":3,"r":"M","n":"aRtHuR fLeCk","cp":1090.0,"i":5,"f":"F","l":[],"a":"Y","x":"","z":1.0,"rt":"3:00 AM","s":1},
+{"t":3,"r":"M","n":"Hippy","cp":1000.0,"i":6,"f":"F","l":["EN"],"a":"M","x":"","z":-5.0,"rt":"9:00 PM","s":1},
+{"t":3,"r":"S","n":"EmsBar","cp":869.81,"i":5,"f":"S","l":["EN","PT","ES"],"a":"Y","x":"","z":-6.0,"rt":"8:00 PM","s":2},
+{"t":3,"r":"M","n":"тнеяα","cp":1000.0,"i":7,"f":"S","l":["EN"],"a":"Y","x":"","z":2.0,"rt":"4:00 AM","s":2},
+{"t":3,"r":"M","n":"Kitten Moka","cp":927.85,"i":5,"f":"F","l":["EN","DE"],"a":"M","x":"","z":1.0,"rt":"3:00 AM","s":2},
+{"t":3,"r":"M","n":"hathai","cp":867.02,"i":7,"f":"F","l":["EN","ES","TH"],"a":"M","x":"","z":-5.0,"rt":"9:00 PM","s":2},
+{"t":3,"r":"M","n":"Nesuƨ","cp":849.5,"i":6,"f":"F","l":["EN","TR"],"a":"Y","x":"","z":3.0,"rt":"5:00 AM","s":2},
+{"t":3,"r":"M","n":"Sonic MX","cp":777.99,"i":5,"f":"S","l":["PT"],"a":"M","x":"","z":-4.0,"rt":"10:00 PM","s":2},
+{"t":3,"r":"M","n":"Kizer J Max","cp":769.12,"i":5,"f":"F","l":["PT"],"a":"M","x":"","z":-4.0,"rt":"10:00 PM","s":2},
+{"t":3,"r":"M","n":"2eSToO","cp":765.08,"i":5,"f":"F","l":["EN"],"a":"Y","x":"","z":2.0,"rt":"4:00 AM","s":2},
+{"t":3,"r":"M","n":"Spurga01","cp":749.06,"i":5,"f":"S","l":["EN"],"a":"Y","x":"","z":2.0,"rt":"4:00 AM","s":2},
+{"t":3,"r":"M","n":"MALiK 马利克","cp":739.12,"i":6,"f":"F","l":["EN","KO","ZH","PT"],"a":"Y","x":"","z":3.0,"rt":"5:00 AM","s":2},
+{"t":3,"r":"M","n":"Marmara","cp":672.47,"i":5,"f":"F","l":["EN","DE"],"a":"Y","x":"","z":2.0,"rt":"4:00 AM","s":2},
+{"t":3,"r":"M","n":"Da Grimmm","cp":596.67,"i":5,"f":"F","l":["EN"],"a":"M","x":"","z":3.0,"rt":"5:00 AM","s":2},
+{"t":3,"r":"M","n":"LAni","cp":555.96,"i":4,"f":"S","l":["EN"],"a":"N","x":"","z":-5.0,"rt":"9:00 PM","s":2},
+{"t":3,"r":"M","n":"Sunder","cp":536.12,"i":4,"f":"R","l":["PT"],"a":"M","x":"","z":-3.0,"rt":"11:00 PM","s":2},
+{"t":4,"r":"L","n":"D龙","cp":4640.0,"i":8,"f":"S","l":["EN","ZH"],"a":"Y","x":"","z":7.0,"rt":"9:00 AM","s":1},
+{"t":4,"r":"S","n":"Mokamimo","cp":2760.0,"i":8,"f":"F","l":["EN","DE"],"a":"M","x":"","z":1.0,"rt":"3:00 AM","s":1},
+{"t":4,"r":"M","n":"TT떵이","cp":3030.0,"i":8,"f":"S","l":["KO"],"a":"Y","x":"","z":9.0,"rt":"11:00 AM","s":1},
+{"t":4,"r":"M","n":"킹받MING","cp":2700.0,"i":8,"f":"S","l":["KO"],"a":"Y","x":"","z":8.0,"rt":"10:00 AM","s":1},
+{"t":4,"r":"M","n":"Hisss","cp":2640.0,"i":8,"f":"F","l":["KO"],"a":"Y","x":"","z":9.0,"rt":"11:00 AM","s":1},
+{"t":4,"r":"M","n":"Azak","cp":2610.0,"i":8,"f":"","l":["KO"],"a":"?","x":"","z":9.0,"rt":"11:00 AM","s":1},
+{"t":4,"r":"M","n":"Maugarita","cp":2610.0,"i":8,"f":"S","l":["KO"],"a":"Y","x":"","z":9.0,"rt":"11:00 AM","s":1},
+{"t":4,"r":"M","n":"輕鬆玩勒","cp":2220.0,"i":8,"f":"F","l":["ZH"],"a":"Y","x":"","z":8.0,"rt":"10:00 AM","s":1},
+{"t":4,"r":"M","n":"SARDINE","cp":2070.0,"i":8,"f":"F","l":["KO"],"a":"Y","x":"","z":9.0,"rt":"11:00 AM","s":1},
+{"t":4,"r":"M","n":"MELLI 美麗","cp":1660.0,"i":8,"f":"F","l":["EN","ZH","ES"],"a":"Y","x":"","z":-6.0,"rt":"8:00 PM","s":1},
+{"t":4,"r":"M","n":"• Bae •","cp":1490.0,"i":7,"f":"F","l":["EN"],"a":"Y","x":"","z":8.0,"rt":"10:00 AM","s":1},
+{"t":4,"r":"M","n":"õX¥ƶαurus","cp":1430.0,"i":7,"f":"F","l":["EN"],"a":"M","x":"","z":0.0,"rt":"2:00 AM","s":1},
+{"t":4,"r":"M","n":"Nabi 娜比","cp":1380.0,"i":8,"f":"F","l":["ZH"],"a":"N","x":"","z":8.0,"rt":"10:00 AM","s":1},
+{"t":4,"r":"M","n":"Darktrace","cp":1060.0,"i":6,"f":"S","l":["KO"],"a":"Y","x":"","z":9.0,"rt":"11:00 AM","s":1},
+{"t":4,"r":"S","n":"Badger 고양이","cp":2710.0,"i":8,"f":"S","l":["EN"],"a":"M","x":"","z":-5.0,"rt":"9:00 PM","s":2},
+{"t":4,"r":"M","n":"Mazar2026","cp":1470.0,"i":7,"f":"F","l":["ES"],"a":"Y","x":"","z":-5.0,"rt":"9:00 PM","s":2},
+{"t":4,"r":"M","n":"nwmilk","cp":1460.0,"i":7,"f":"S","l":["EN","ZH"],"a":"Y","x":"","z":8.0,"rt":"10:00 AM","s":2},
+{"t":4,"r":"M","n":"Đoàn Dự","cp":1390.0,"i":7,"f":"S","l":["VI"],"a":"?","x":"","z":7.0,"rt":"9:00 AM","s":2},
+{"t":4,"r":"M","n":"Shodi","cp":1300.0,"i":6,"f":"S","l":["EN","AR"],"a":"Y","x":"","z":4.0,"rt":"6:00 AM","s":2},
+{"t":4,"r":"M","n":"摩登Folden","cp":1280.0,"i":7,"f":"F","l":["EN"],"a":"M","x":"","z":2.0,"rt":"4:00 AM","s":2},
+{"t":4,"r":"M","n":"FANấm","cp":1140.0,"i":7,"f":"R","l":["EN"],"a":"Y","x":"","z":7.0,"rt":"9:00 AM","s":2},
+{"t":4,"r":"M","n":"Abao4488","cp":1050.0,"i":7,"f":"F","l":["EN","ZH"],"a":"Y","x":"","z":8.0,"rt":"10:00 AM","s":2},
+{"t":4,"r":"M","n":"Last-Call","cp":1020.0,"i":5,"f":"F","l":["EN"],"a":"Y","x":"","z":8.0,"rt":"10:00 AM","s":2},
+{"t":4,"r":"M","n":"Cats EYE","cp":925.95,"i":5,"f":"F","l":["EN"],"a":"Y","x":"","z":8.0,"rt":"10:00 AM","s":2},
+{"t":4,"r":"M","n":"Euyueuy 我酱","cp":910.96,"i":5,"f":"","l":["ZH"],"a":"?","x":"","z":8.0,"rt":"10:00 AM","s":2},
+{"t":4,"r":"M","n":"N a N a","cp":723.37,"i":5,"f":"F","l":["VI"],"a":"Y","x":"","z":7.0,"rt":"9:00 AM","s":2},
+{"t":4,"r":"M","n":"Long Ngạo Thên","cp":643.67,"i":5,"f":"","l":["VI"],"a":"?","x":"","z":7.0,"rt":"9:00 AM","s":2},
+{"t":4,"r":"M","n":"Chino ax","cp":314.62,"i":5,"f":"F","l":["EN","ES"],"a":"Y","x":"","z":5.5,"rt":"7:42 AM","s":2}
 ];
 
 const STR = {
   en: {
-    eyebrow: "Teams", titlePlayer: "ACL Teams", titlePlan: "Team Compositions", docTitle: "ACL Teams",
+    eyebrow: "Teams", titlePlayer: "ACL Team Formation", titlePlan: "Team Compositions", docTitle: "ACL Teams",
     view: "View", tabPlayers: "Players", tabPlan: "R4 planning",
-    ledePlayer: n => `${n} teams for the upcoming events, with each team's leader and co-lead.`,
-    ledePlan: (p, n, d) => `${p} players in ${n} teams · draft of ${d}. Grouped by language first, then time zone and faction; CP balance checked last.`,
+    ledePlayer: n => `Find your team and squad for the upcoming events. Each team has a lead; each squad has a co-lead.`,
+    tally: (t, q, p) => `${t} teams · ${q} squads · ${p} members`,
+    squadN: n => `Squad ${n}`, teamLead: "Team lead", thSquad: "Squad / Co-lead",
+    ledePlan: (p, n, q, d) => `${p} players in ${n} teams and ${q} squads · draft of ${d}. Grouped by language first, then time zone and faction; CP balance checked last.`,
     coLead: "co-lead", leader: "Leader", coLeadTag: "Co-lead",
     search: "Find a player…", faction: "Faction", language: "Language", notReliable: "Not reliable", clear: "Clear", jump: "Jump to team",
     nPlayers: n => `${n} players`, nMatch: (a, b) => `${a} of ${b} players match`,
@@ -465,7 +491,7 @@ const STR = {
     legendSample: "12 members", hoverHint: "Hover a member count or name for time zones",
     overview: "Overview", teams: "Teams",
     thTeam: "Team", thLeads: "Leader / Co-lead", thMembers: "Members", memberCP: "Member CP", avg: "Avg", thAttend: "Attend both", thFactions: "Factions", thLangs: "Languages",
-    noteRow: "Member CP counts everyone except the leader. The tick on each bar is the average across teams; red means more than 15% below it. Click a row to jump to that team.",
+    noteRow: "Squads are compared with each other: member CP counts everyone in the squad except the team lead. The tick on each bar is the average across squads; red means more than 15% below it. Click a row to jump to that team.",
     footer: "Draft from the ACL member survey (11/27) and the ACL R4 combat power list. APC CP is the main APC only.",
     tzList: list => `Time zones: ${list}`, tzUnknown: "Time zone unknown", tzName: (z, rt) => `UTC${z} · server reset at ${rt} local`,
     cpTitle: (v, a) => `Member CP ${v} (average ${a})`, teamN: n => `Team ${n}`, jumpTo: n => `Team ${n}, jump to card`,
@@ -476,10 +502,12 @@ const STR = {
     langs: {EN:"English",KO:"Korean",ZH:"Chinese",PT:"Portuguese",ES:"Spanish",DE:"German",TR:"Turkish",VI:"Vietnamese",FR:"French",AR:"Arabic",JA:"Japanese",TH:"Thai",ID:"Indonesian"}
   },
   ko: {
-    eyebrow: "팀", titlePlayer: "ACL 팀", titlePlan: "팀 구성", docTitle: "ACL 팀",
+    eyebrow: "팀", titlePlayer: "ACL 팀 편성", titlePlan: "팀 구성", docTitle: "ACL 팀",
     view: "보기", tabPlayers: "팀 보기", tabPlan: "R4 편성",
-    ledePlayer: n => `다가오는 이벤트를 위한 ${n}개 팀과 각 팀의 리더·부리더입니다.`,
-    ledePlan: (p, n, d) => `${p}명, ${n}개 팀 · ${d} 초안. 언어를 먼저, 그다음 시간대와 진영으로 묶었고 전투력 균형은 마지막에 확인했습니다.`,
+    ledePlayer: n => `다가오는 이벤트에서 내 팀과 분대를 확인하세요. 팀마다 리더가, 분대마다 부리더가 있습니다.`,
+    tally: (t, q, p) => `${t}개 팀 · ${q}개 분대 · ${p}명`,
+    squadN: n => `${n}분대`, teamLead: "팀 리더", thSquad: "분대 / 부리더",
+    ledePlan: (p, n, q, d) => `${p}명, ${n}개 팀 ${q}개 분대 · ${d} 초안. 언어를 먼저, 그다음 시간대와 진영으로 묶었고 전투력 균형은 마지막에 확인했습니다.`,
     coLead: "부리더", leader: "리더", coLeadTag: "부리더",
     search: "플레이어 검색…", faction: "진영", language: "언어", notReliable: "참석 불확실", clear: "초기화", jump: "팀으로 이동",
     nPlayers: n => `${n}명`, nMatch: (a, b) => `${b}명 중 ${a}명 일치`,
@@ -489,7 +517,7 @@ const STR = {
     legendSample: "12명", hoverHint: "인원수나 이름에 마우스를 올리면 시간대가 보입니다",
     overview: "개요", teams: "팀",
     thTeam: "팀", thLeads: "리더 / 부리더", thMembers: "인원", memberCP: "팀원 전투력", avg: "평균", thAttend: "모두 참석", thFactions: "진영", thLangs: "언어",
-    noteRow: "팀원 전투력은 리더를 제외한 전원의 합계입니다. 막대의 눈금은 전체 팀 평균이고, 빨간색은 평균보다 15% 이상 낮다는 뜻입니다. 행을 누르면 해당 팀으로 이동합니다.",
+    noteRow: "분대끼리 비교합니다. 팀원 전투력은 팀 리더를 제외한 분대원 전원의 합계입니다. 막대의 눈금은 전체 분대 평균이고, 빨간색은 평균보다 15% 이상 낮다는 뜻입니다. 행을 누르면 해당 팀으로 이동합니다.",
     footer: "ACL 멤버 설문(11/27)과 ACL R4 전투력 목록으로 만든 초안입니다. APC 전투력은 메인 APC만 포함합니다.",
     tzList: list => `시간대: ${list}`, tzUnknown: "시간대 미확인", tzName: (z, rt) => `UTC${z} · 현지 시간 ${rt}에 서버 리셋`,
     cpTitle: (v, a) => `팀원 전투력 ${v} (평균 ${a})`, teamN: n => `${n}팀`, jumpTo: n => `${n}팀으로 이동`,
@@ -524,45 +552,55 @@ const tzText = people => {
 const norm = s => s.normalize("NFKC").toLowerCase().replace(/[\s•・\-_.]/g, "");
 
 DATA.forEach((p, k) => p.id = k);
-const teams = [...new Set(DATA.map(p => p.t))].sort((a, b) => a - b).map(t => {
-  const people = DATA.filter(p => p.t === t).sort((a, b) => ORDER[a.r] - ORDER[b.r] || b.cp - a.cp);
-  const nonLead = people.filter(p => p.r !== "L");
-  const members = people.filter(p => p.r === "M");
-  const memberCP = nonLead.reduce((s, p) => s + p.cp, 0);
+const byRank = (a, b) => ORDER[a.r] - ORDER[b.r] || b.cp - a.cp;
+// stats over a group of people; the team lead is left out of CP, average and attendance
+const stats = people => {
+  const pool = people.filter(p => p.r !== "L");
+  const memberCP = pool.reduce((s, p) => s + p.cp, 0);
   const mix = {F: 0, S: 0, R: 0};
   people.forEach(p => { if (p.f) mix[p.f]++; });
   const langs = {};
   people.forEach(p => p.l.forEach(l => langs[l] = (langs[l] || 0) + 1));
-  return {t, people, lead: people.find(p => p.r === "L"), sup: people.find(p => p.r === "S"), members, memberCP,
-          avg: memberCP / nonLead.length, attend: members.filter(p => p.a === "Y").length, mix, langs};
+  return {memberCP, avg: memberCP / pool.length, attend: pool.filter(p => p.a === "Y").length, pool: pool.length, mix, langs};
+};
+const teams = [...new Set(DATA.map(p => p.t))].sort((a, b) => a - b).map(t => {
+  const people = DATA.filter(p => p.t === t).sort(byRank);
+  const squads = [...new Set(people.map(p => p.s))].sort((a, b) => a - b).map(s => {
+    const sp = people.filter(p => p.s === s);
+    return {s, people: sp, co: sp.find(p => p.r === "S"), ...stats(sp)};
+  });
+  return {t, people, squads, lead: people.find(p => p.r === "L"), ...stats(people)};
 });
-const avgCP = teams.reduce((s, t) => s + t.memberCP, 0) / teams.length;
-const maxCP = Math.max(...teams.map(t => t.memberCP));
+const allSquads = teams.flatMap(t => t.squads);
+const avgCP = allSquads.reduce((s, q) => s + q.memberCP, 0) / allSquads.length;
+const maxCP = Math.max(...allSquads.map(q => q.memberCP));
 
 const LEDE = {
   player: T.ledePlayer(teams.length),
-  plan: T.ledePlan(DATA.length, teams.length, UPDATED)
+  plan: T.ledePlan(DATA.length, teams.length, allSquads.length, UPDATED)
 };
+document.getElementById("tally").textContent = T.tally(teams.length, allSquads.length, DATA.length);
+const mixHTML = mix => `<span class="mix">${["F","S","R"].map(f => `<span class="${mix[f] ? "" : "zero"}">${facIcon(f)}${mix[f]}</span>`).join("")}</span>`;
 
 const topLangs = (langs, n) => Object.entries(langs).sort((a, b) => b[1] - a[1]).slice(0, n)
   .map(([l, c]) => `<span class="lang" title="${LANG[l] || l}: ${c}">${l}</span>`).join(" ");
 
 /* overview */
-document.getElementById("overview").innerHTML = teams.map(t => {
-  const low = t.memberCP < avgCP * 0.85;
-  return `<tr data-team="${t.t}" tabindex="0" aria-label="${T.jumpTo(t.t)}">
-    <td><span class="teamno">${t.t}</span></td>
-    <td class="lead-cell"><b translate="no">${esc(t.lead.n)}</b><span translate="no">${esc(t.sup.n)}</span></td>
-    <td class="r"><span class="hov" title="${tzText(t.people)}">${t.members.length}</span></td>
-    <td><div class="cpbar ${low ? "low" : ""}" title="${T.cpTitle(fmtCP(t.memberCP), fmtCP(avgCP))}">
-      <div class="track"><div class="fill" style="width:${(t.memberCP / maxCP * 100).toFixed(1)}%"></div>
+document.getElementById("overview").innerHTML = teams.map(t => t.squads.map((q, k) => {
+  const low = q.memberCP < avgCP * 0.85;
+  return `<tr data-team="${t.t}" tabindex="0" aria-label="${T.jumpTo(t.t)}" class="${k === 0 ? "first-sq" : ""}">
+    ${k === 0 ? `<td rowspan="${t.squads.length}" class="lead-cell"><span class="teamno">${t.t}</span><b translate="no" style="margin-top:6px">${esc(t.lead.n)}</b><span>${T.teamLead}</span></td>` : ""}
+    <td class="lead-cell sqcell"><span>${T.squadN(q.s)}</span><b translate="no">${esc(q.co.n)}</b></td>
+    <td class="r"><span class="hov" title="${tzText(q.people)}">${q.people.length}</span></td>
+    <td><div class="cpbar ${low ? "low" : ""}" title="${T.cpTitle(fmtCP(q.memberCP), fmtCP(avgCP))}">
+      <div class="track"><div class="fill" style="width:${(q.memberCP / maxCP * 100).toFixed(1)}%"></div>
       <div class="avg" style="left:${(avgCP / maxCP * 100).toFixed(1)}%"></div></div>
-      <span class="v">${fmtCP(t.memberCP)}</span></div></td>
-    <td class="r">${fmtCP(t.avg)}</td>
-    <td><span class="attend"><span class="att Y"></span>${t.attend} / ${t.members.length}</span></td>
-    <td><span class="mix">${["F","S","R"].map(f => `<span class="${t.mix[f] ? "" : "zero"}">${facIcon(f)}${t.mix[f]}</span>`).join("")}</span></td>
-    <td>${topLangs(t.langs, 3)}</td></tr>`;
-}).join("");
+      <span class="v">${fmtCP(q.memberCP)}</span></div></td>
+    <td class="r">${fmtCP(q.avg)}</td>
+    <td><span class="attend"><span class="att Y"></span>${q.attend} / ${q.pool}</span></td>
+    <td>${mixHTML(q.mix)}</td>
+    <td>${topLangs(q.langs, 3)}</td></tr>`;
+}).join("")).join("");
 document.querySelectorAll("#overview tr").forEach(tr => {
   const go = () => document.getElementById("team-" + tr.dataset.team).scrollIntoView({block: "start"});
   tr.addEventListener("click", go);
@@ -570,30 +608,41 @@ document.querySelectorAll("#overview tr").forEach(tr => {
 });
 
 /* team cards */
-document.getElementById("teams").innerHTML = teams.map(t => `
-  <section class="team card" id="team-${t.t}" aria-labelledby="h-${t.t}">
-    <div class="team-head">
-      <div class="top"><span class="teamno" aria-label="${T.teamN(t.t)}">${t.t}</span>
-        <div class="owners"><h3 class="lead" id="h-${t.t}" translate="no">${esc(t.lead.n)}</h3>
-          <div class="co"><span class="sup" translate="no">${esc(t.sup.n)}</span> <span class="co-tag">(${T.coLead})</span></div></div></div>
-      <div class="stats">
-        <span class="hov" title="${tzText(t.people)}">${T.nMembers(t.members.length)}</span>
-        <span>${T.memberCP} <b>${fmtCP(t.memberCP)}</b></span>
-        <span>${T.avg} <b>${fmtCP(t.avg)}</b></span>
-        <span class="attend"><span class="att Y"></span><span>${T.attendOf(t.attend, t.members.length)}</span></span>
-        <span class="mix">${["F","S","R"].map(f => `<span class="${t.mix[f] ? "" : "zero"}">${facIcon(f)}${t.mix[f]}</span>`).join("")}</span>
-      </div>
-    </div>
+const rosterHTML = people => `
     <div class="cols" aria-hidden="true"><span></span><span>${T.colInd}</span><span>${T.colPlayer}</span><span>${T.colLang}</span><span></span><span>${T.colCP}</span></div>
-    <ul class="roster">${t.people.map(p => `
-      <li class="${p.r}${p.r === "S" ? " divider" : ""}" data-id="${p.id}">
+    <ul class="roster">${people.map((p, k) => `
+      <li class="${p.r}${p.r !== "M" && (people[k + 1] || {}).r === "M" ? " divider" : ""}" data-id="${p.id}">
         ${facIcon(p.f)}${indIcon(p.i)}
         <div class="who"><span class="name" translate="no" title="${p.z == null ? T.tzUnknown : T.tzName(fmtTZ(p.z), p.rt)}">${esc(p.n)}</span>${p.r === "L" ? `<span class="role">${T.leader}</span>` : p.r === "S" ? `<span class="role S">${T.coLeadTag}</span>` : ""}${p.x ? `<span class="note">${esc(p.x)}</span>` : ""}</div>
         <span class="langs">${p.l.length ? p.l.map(l => `<span class="lang" title="${LANG[l] || l}">${l}</span>`).join("") : `<span class="lang" title="${T.unknown}">?</span>`}</span>
         ${attDot(p.a)}
         <span class="cp">${fmtCP(p.cp)}</span>
       </li>`).join("")}
-    </ul>
+    </ul>`;
+document.getElementById("teams").innerHTML = teams.map(t => `
+  <section class="team card" id="team-${t.t}" aria-labelledby="h-${t.t}">
+    <div class="team-head">
+      <div class="top"><span class="teamno" aria-label="${T.teamN(t.t)}">${t.t}</span>
+        <div class="owners"><h3 class="lead" id="h-${t.t}" translate="no">${esc(t.lead.n)}</h3>
+          <div class="co"><span class="co-tag">${T.teamLead}</span></div></div></div>
+      <div class="stats">
+        <span class="hov" title="${tzText(t.people)}">${T.nMembers(t.people.length)}</span>
+        <span>${T.memberCP} <b>${fmtCP(t.memberCP)}</b></span>
+        <span>${T.avg} <b>${fmtCP(t.avg)}</b></span>
+        <span class="attend"><span class="att Y"></span><span>${T.attendOf(t.attend, t.pool)}</span></span>
+        ${mixHTML(t.mix)}
+      </div>
+    </div>
+    <div class="squads">${t.squads.map(q => `
+      <div class="squad">
+        <div class="squad-head"><span class="sq">${T.squadN(q.s)} · <span translate="no">${esc(q.co.n)}</span></span>
+          <span class="hov" title="${tzText(q.people)}">${T.nMembers(q.people.length)}</span>
+          <span><b>${fmtCP(q.memberCP)}</b></span>
+          <span class="attend"><span class="att Y"></span><span>${T.attendOf(q.attend, q.pool)}</span></span>
+          ${mixHTML(q.mix)}</div>
+        ${rosterHTML(q.people)}
+      </div>`).join("")}
+    </div>
   </section>`).join("");
 
 /* filters */
@@ -664,12 +713,19 @@ const byName = (a, b) => a.n.localeCompare(b.n, undefined, {sensitivity: "base"}
 const pteams = document.getElementById("pteams");
 pteams.innerHTML = teams.map(t => `
   <section class="pteam card" id="p-team-${t.t}">
-    <div class="pteam-head"><span class="teamno" aria-label="${T.teamN(t.t)}">${t.t}</span>
+    <div class="pteam-head"><span class="teamno" aria-hidden="true">${t.t}</span>
       <div class="names">
+        <div class="l0">${T.teamN(t.t)} · ${T.teamLead}</div>
         <div class="l1" translate="no">${esc(t.lead.n)}</div>
-        <div class="l2"><span translate="no">${esc(t.sup.n)}</span> <i>(${T.coLead})</i></div>
-      </div></div>
-    <ul class="pmembers">${[...t.members].sort(byName).map(p => `<li data-id="${p.id}" translate="no">${esc(p.n)}</li>`).join("")}</ul>
+      </div>
+      <span class="pill">${T.nMembers(t.people.length)}</span></div>
+    <div class="psquads">${t.squads.map(q => `
+      <div class="psquad">
+        <div class="psquad-head">${T.squadN(q.s)} · ${T.coLeadTag}: <span class="co" translate="no">${esc(q.co.n)}</span></div>
+        <ul class="pmembers">${[...q.people].sort((a, b) => ORDER[a.r] - ORDER[b.r] || byName(a, b))
+          .map(p => `<li class="${p.r}" data-id="${p.id}" translate="no">${esc(p.n)}</li>`).join("")}</ul>
+      </div>`).join("")}
+    </div>
   </section>`).join("");
 
 /* ---- view toggle: players by default, ?view=plan for R4 planning ---- */
