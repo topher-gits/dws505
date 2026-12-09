@@ -4,6 +4,20 @@ Static pages for dws505.com (Cloudflare Pages, deploys from `main` about a
 minute after a push). Each page is one self-contained `.html` file served at
 its extensionless path, e.g. `teams.html` → `dws505.com/teams`.
 
+## This repo is public
+
+Anything committed here is public on GitHub forever, including the history and
+any branch that gets pushed. Never commit identifying or private data:
+- real names, emails, phone numbers, or account or OAuth IDs (not even in test
+  fixtures or seed data);
+- links to or IDs of the alliance's Google Sheets;
+- R4-only notes about players (second accounts, who relays orders for whom,
+  attendance excuses).
+
+In-game names and what a page deliberately shows players are fine. Private
+working data lives in `../darkwar` (local only, no remote) or in the sheets.
+Check `git diff --cached` for these before every commit.
+
 ## Best practices for pages
 
 ### Translate every page for Korean readers too
