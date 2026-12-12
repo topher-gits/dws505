@@ -141,6 +141,22 @@ select.chip{appearance:none;-webkit-appearance:none;padding-right:24px;
 .att.M{background:var(--maybe)}
 .att.N{background:var(--no)}
 .att.Q{background:transparent;border:1.5px solid var(--unk)}
+.hl{width:12px;height:12px;border-radius:3px;flex:none;display:inline-block;cursor:help}
+.hl.g{background:var(--yes)}.hl.y{background:var(--maybe)}.hl.r{background:var(--no)}
+.hl.q{background:transparent;border:1.5px dashed var(--unk)}
+.health{margin-top:4px}
+.health .grp{padding:10px 14px;border-bottom:1px solid var(--line)}
+.health .grp:last-child{border-bottom:0}
+.hrow{display:grid;grid-template-columns:minmax(0,190px) minmax(0,1fr) 48px;gap:10px;align-items:center;padding:3px 0;font-size:13px}
+.hrow.team{font-weight:800;font-size:14px;padding-bottom:6px}
+.hrow .lbl{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--ink-dim)}
+.hrow.team .lbl{color:var(--ink)}
+.hrow .pct{text-align:right;font-variant-numeric:tabular-nums;font-weight:800}
+.hbar{display:flex;height:18px;border-radius:5px;overflow:hidden;gap:2px;background:var(--bar-track)}
+.hrow.team .hbar{height:24px}
+.hbar span{display:flex;align-items:center;justify-content:center;font-size:11.5px;font-weight:800;color:#fff;min-width:0;overflow:hidden}
+.hbar .g{background:var(--yes)}.hbar .y{background:var(--maybe);color:#2b1d00}.hbar .r{background:var(--no)}
+.hbar .q{background:transparent;color:var(--ink-faint)}
 .lang{
   font-size:10.5px;font-weight:800;letter-spacing:.04em;line-height:1;
   padding:3px 5px;border-radius:5px;border:1px solid var(--line);color:var(--ink-dim);background:var(--panel);white-space:nowrap;
@@ -195,7 +211,7 @@ tbody tr:hover td{background:var(--panel-2)}
 .team-head .stats{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:12.5px;color:var(--ink-dim);margin-top:6px;font-variant-numeric:tabular-nums}
 .team-head .stats b{color:var(--ink)}
 .cols,.roster li{
-  display:grid;grid-template-columns:20px 21px minmax(0,1fr) 78px 12px 52px;column-gap:8px;align-items:center;
+  display:grid;grid-template-columns:20px 21px minmax(0,1fr) 78px 12px 12px 52px;column-gap:8px;align-items:center;
 }
 .cols{padding:6px 14px;font-size:10px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--ink-faint);border-bottom:1px solid var(--line-soft)}
 .cols span:nth-child(4){text-align:right}
@@ -271,9 +287,11 @@ footer{margin-top:3em;padding-top:14px;border-top:1px solid var(--line);font-siz
 }
 @media(max-width:440px){
   .teams{grid-template-columns:1fr}
-  .roster li,.cols{padding-left:10px;padding-right:10px;grid-template-columns:20px 21px minmax(0,1fr) 62px 10px 48px;column-gap:6px}
+  .roster li,.cols{padding-left:10px;padding-right:10px;grid-template-columns:20px 21px minmax(0,1fr) 62px 10px 12px 48px;column-gap:6px}
   .status{margin-left:0;width:100%}
   .cpbar{min-width:140px}
+  .hrow{grid-template-columns:minmax(0,110px) minmax(0,1fr) 40px;gap:6px}
+  .health .grp{padding:10px}
 }
 @media print{.bar{position:static}.team{break-inside:avoid}}
 </style>
@@ -349,6 +367,10 @@ footer{margin-top:3em;padding-top:14px;border-top:1px solid var(--line);font-siz
   <span><span class="att M"></span><span data-i18n="sometimes">Sometimes</span></span>
   <span><span class="att N"></span><span data-i18n="attN">Can't attend</span></span>
   <span><span class="att Q"></span><span data-i18n="attQ">No answer</span></span>
+  <span><span class="hl g"></span><span data-i18n="hlG">Healing 60+ days</span></span>
+  <span><span class="hl y"></span><span data-i18n="hlY">7–59 days</span></span>
+  <span><span class="hl r"></span><span data-i18n="hlR">Under 7 days</span></span>
+  <span><span class="hl q"></span><span data-i18n="hlQ">No health check</span></span>
   <span><span class="hov" data-i18n="legendSample">12 members</span><span data-i18n="hoverHint">Hover a member count or name for time zones</span></span>
 </div>
 
@@ -364,6 +386,10 @@ footer{margin-top:3em;padding-top:14px;border-top:1px solid var(--line);font-siz
 </div>
 <p class="note-row" data-i18n="noteRow">Member CP counts everyone except the leader. The tick on each bar is the average across teams; red means more than 15% below it. Click a row to jump to that team.</p>
 
+<h2 data-i18n="healthH">Healing speedups</h2>
+<div class="card health" id="health"></div>
+<p class="note-row" data-i18n="healthNote">From the ACL health check (answers to 12/10). Each bar is a squad's members by days of healing speedups held; the percentage is the share with 60 days or more. Hover a segment for names.</p>
+
 <h2 data-i18n="teams">Teams</h2>
 <div class="teams" id="teams"></div>
 </section>
@@ -372,106 +398,107 @@ footer{margin-top:3em;padding-top:14px;border-top:1px solid var(--line);font-siz
 </div>
 
 <script>
-const UPDATED = "2026-12-07";
+const UPDATED = "2026-12-12";
 // t team, r role (L leader / S support / M member), n name, cp main APC CP in millions,
 // i industry level, f faction (F/S/R), l languages, a attendance (Y both, M some, N none, ? no answer), x note,
 // z UTC offset in hours (from local time at the 02:00 UTC server reset), rt local reset time
+// h days of healing speedups from the 12/10 health check (null = no answer)
 const DATA = [
-{"t":1,"r":"L","n":"Bubbles • T 泡泡","cp":11700.0,"i":8,"f":"F","l":["EN","ZH"],"a":"Y","x":"","z":7.0,"rt":"9:00 AM","s":1},
-{"t":1,"r":"S","n":"아가씨MissThevain","cp":1670.0,"i":7,"f":"S","l":["EN"],"a":"Y","x":"","z":-6.0,"rt":"8:00 PM","s":1},
-{"t":1,"r":"M","n":"LRPete","cp":1680.0,"i":8,"f":"F","l":["EN"],"a":"Y","x":"","z":7.0,"rt":"9:00 AM","s":1},
-{"t":1,"r":"M","n":"Chief Liu劉課長","cp":1540.0,"i":7,"f":"F","l":["EN","KO","ZH"],"a":"Y","x":"","z":8.0,"rt":"10:00 AM","s":1},
-{"t":1,"r":"M","n":"maomao","cp":1440.0,"i":7,"f":"F","l":["EN"],"a":"Y","x":"","z":8.0,"rt":"10:00 AM","s":1},
-{"t":1,"r":"M","n":"alaa h r z","cp":991.37,"i":6,"f":"F","l":["EN"],"a":"Y","x":"","z":4.0,"rt":"6:00 AM","s":1},
-{"t":1,"r":"M","n":"Silent P","cp":964.13,"i":6,"f":"F","l":["EN"],"a":"Y","x":"","z":7.0,"rt":"9:00 AM","s":1},
-{"t":1,"r":"M","n":"x-x","cp":809.39,"i":5,"f":"F","l":["ZH"],"a":"M","x":"","z":-5.0,"rt":"9:00 PM","s":1},
-{"t":1,"r":"M","n":"LOTOS","cp":704.91,"i":5,"f":"F","l":["EN"],"a":"Y","x":"","z":4.0,"rt":"6:00 AM","s":1},
-{"t":1,"r":"M","n":"Kence0550","cp":753.41,"i":5,"f":"F","l":["EN"],"a":"Y","x":"","z":8.0,"rt":"10:00 AM","s":1},
-{"t":1,"r":"M","n":"Zoleen","cp":531.39,"i":5,"f":"F","l":["EN"],"a":"Y","x":"","z":7.0,"rt":"9:00 AM","s":1},
-{"t":1,"r":"M","n":"Baby Mama","cp":522.82,"i":4,"f":"F","l":["EN","ID"],"a":"Y","x":"","z":7.0,"rt":"9:00 AM","s":1},
-{"t":2,"r":"L","n":"DUFFYY","cp":8200.0,"i":8,"f":"S","l":["KO"],"a":"Y","x":"","z":7.0,"rt":"9:00 AM","s":1},
-{"t":2,"r":"S","n":"죨죨죨 DÏNÖ","cp":1620.0,"i":7,"f":"S","l":["KO"],"a":"Y","x":"","z":9.0,"rt":"11:00 AM","s":1},
-{"t":2,"r":"M","n":"Green Zombie","cp":2000.0,"i":8,"f":"S","l":["KO"],"a":"Y","x":"","z":9.0,"rt":"11:00 AM","s":1},
-{"t":2,"r":"M","n":"tana2020","cp":2000.0,"i":8,"f":"F","l":["EN","JA"],"a":"Y","x":"","z":9.0,"rt":"11:00 AM","s":1},
-{"t":2,"r":"M","n":"DALMORE","cp":1970.0,"i":8,"f":"S","l":["KO"],"a":"?","x":"","z":9.0,"rt":"11:00 AM","s":1},
-{"t":2,"r":"M","n":"Sea-Monkey","cp":1960.0,"i":8,"f":"S","l":["EN","KO"],"a":"Y","x":"","z":9.0,"rt":"11:00 AM","s":1},
-{"t":2,"r":"M","n":"약간 KingCa","cp":1760.0,"i":8,"f":"S","l":["KO"],"a":"Y","x":"","z":9.0,"rt":"11:00 AM","s":1},
-{"t":2,"r":"M","n":"YaZi","cp":1750.0,"i":8,"f":"S","l":["KO"],"a":"Y","x":"","z":9.0,"rt":"11:00 AM","s":1},
-{"t":2,"r":"M","n":"하나둘셋123","cp":1740.0,"i":8,"f":"S","l":["KO"],"a":"Y","x":"","z":9.0,"rt":"11:00 AM","s":1},
-{"t":2,"r":"M","n":"DalBong","cp":1760.0,"i":8,"f":"F","l":["KO"],"a":"Y","x":"","z":9.0,"rt":"11:00 AM","s":1},
-{"t":2,"r":"M","n":"Jin Sn0w Ice","cp":1450.0,"i":8,"f":"F","l":["KO"],"a":"Y","x":"","z":9.0,"rt":"11:00 AM","s":1},
-{"t":2,"r":"M","n":"지니쓰 Dasom","cp":1240.0,"i":5,"f":"F","l":["KO"],"a":"Y","x":"","z":9.0,"rt":"11:00 AM","s":1},
-{"t":2,"r":"M","n":"nyobot - cat","cp":1130.0,"i":7,"f":"S","l":["EN","ZH"],"a":"Y","x":"","z":-8.0,"rt":"6:00 PM","s":1},
-{"t":2,"r":"S","n":"luuucy","cp":1820.0,"i":8,"f":"S","l":["KO"],"a":"Y","x":"","z":9.0,"rt":"11:00 AM","s":2},
-{"t":2,"r":"M","n":"YaŻi 눈송이Snöw","cp":945.8,"i":6,"f":"S","l":["KO"],"a":"Y","x":"","z":9.0,"rt":"11:00 AM","s":2},
-{"t":2,"r":"M","n":"WARM 햇살","cp":951.96,"i":5,"f":"F","l":["KO"],"a":"Y","x":"","z":9.0,"rt":"11:00 AM","s":2},
-{"t":2,"r":"M","n":"구연산중독자","cp":879.71,"i":5,"f":"S","l":["KO"],"a":"N","x":"","z":9.0,"rt":"11:00 AM","s":2},
-{"t":2,"r":"M","n":"Jennifer","cp":805.29,"i":6,"f":"F","l":["EN","KO"],"a":"Y","x":"","z":9.0,"rt":"11:00 AM","s":2},
-{"t":2,"r":"M","n":"깐 Dolkkan","cp":837.66,"i":5,"f":"F","l":["KO"],"a":"Y","x":"","z":9.0,"rt":"11:00 AM","s":2},
-{"t":2,"r":"M","n":"dragon ston","cp":764.15,"i":6,"f":"F","l":["KO"],"a":"Y","x":"","z":9.0,"rt":"11:00 AM","s":2},
-{"t":2,"r":"M","n":"Pömpöm푸린","cp":627.02,"i":5,"f":"F","l":["KO"],"a":"Y","x":"","z":9.0,"rt":"11:00 AM","s":2},
-{"t":2,"r":"M","n":"YaZï 내말이","cp":606.39,"i":6,"f":"S","l":["EN","KO"],"a":"Y","x":"","z":-6.0,"rt":"8:00 PM","s":2},
-{"t":2,"r":"M","n":"Hwiijya","cp":666.85,"i":5,"f":"","l":[],"a":"?","x":"","z":null,"rt":"","s":2},
-{"t":2,"r":"M","n":"어리둥절 Seal","cp":611.38,"i":4,"f":"F","l":["KO"],"a":"Y","x":"","z":9.0,"rt":"11:00 AM","s":2},
-{"t":2,"r":"M","n":"Ti-Ducky","cp":555.44,"i":5,"f":"R","l":["EN","VI"],"a":"Y","x":"","z":7.0,"rt":"9:00 AM","s":2},
-{"t":2,"r":"M","n":"Yaee","cp":507.77,"i":4,"f":"S","l":["EN"],"a":"M","x":"","z":7.0,"rt":"9:00 AM","s":2},
-{"t":2,"r":"M","n":"돌았Koong","cp":518.98,"i":5,"f":"F","l":["EN","KO"],"a":"M","x":"","z":-8.0,"rt":"6:00 PM","s":2},
-{"t":3,"r":"L","n":"ZEGWolf","cp":7520.0,"i":8,"f":"F","l":["EN"],"a":"M","x":"","z":-6.0,"rt":"8:00 PM","s":1},
-{"t":3,"r":"S","n":"SARHWolf","cp":1610.0,"i":8,"f":"S","l":["EN","PT","ES","FR"],"a":"Y","x":"","z":-3.0,"rt":"11:00 PM","s":1},
-{"t":3,"r":"M","n":"Gumbo","cp":1660.0,"i":8,"f":"F","l":["EN","ES"],"a":"M","x":"","z":-5.0,"rt":"9:00 PM","s":1},
-{"t":3,"r":"M","n":"Shiba Goku","cp":1470.0,"i":7,"f":"F","l":["EN","PT","ES"],"a":"M","x":"","z":-4.0,"rt":"10:00 PM","s":1},
-{"t":3,"r":"M","n":"SuperTramp","cp":1550.0,"i":7,"f":"R","l":["EN","FR"],"a":"M","x":"","z":1.0,"rt":"3:00 AM","s":1},
-{"t":3,"r":"M","n":"Escorbia","cp":1360.0,"i":6,"f":"F","l":["DE"],"a":"N","x":"","z":1.0,"rt":"3:00 AM","s":1},
-{"t":3,"r":"M","n":"Yannalee","cp":1360.0,"i":8,"f":"F","l":["EN","ES"],"a":"Y","x":"","z":4.0,"rt":"6:00 AM","s":1},
-{"t":3,"r":"M","n":"Am369","cp":1280.0,"i":8,"f":"F","l":["EN","DE"],"a":"Y","x":"","z":1.0,"rt":"3:00 AM","s":1},
-{"t":3,"r":"M","n":"Corporal Conner","cp":1230.0,"i":6,"f":"F","l":["EN","DE"],"a":"?","x":"","z":1.0,"rt":"3:00 AM","s":1},
-{"t":3,"r":"M","n":"RENATA","cp":1240.0,"i":7,"f":"F","l":["EN","PT","ES","FR"],"a":"Y","x":"","z":-3.0,"rt":"11:00 PM","s":1},
-{"t":3,"r":"M","n":"FiRaR","cp":1160.0,"i":6,"f":"S","l":["TR"],"a":"Y","x":"","z":3.0,"rt":"5:00 AM","s":1},
-{"t":3,"r":"M","n":"TheFunkySatan","cp":1140.0,"i":6,"f":"S","l":["EN"],"a":"Y","x":"","z":5.5,"rt":"7:30 AM","s":1},
-{"t":3,"r":"M","n":"aRtHuR fLeCk","cp":1120.0,"i":5,"f":"F","l":[],"a":"Y","x":"","z":1.0,"rt":"3:00 AM","s":1},
-{"t":3,"r":"M","n":"Hippy","cp":1020.0,"i":6,"f":"F","l":["EN"],"a":"M","x":"","z":-5.0,"rt":"9:00 PM","s":1},
-{"t":3,"r":"S","n":"EmsBar","cp":912.05,"i":5,"f":"S","l":["EN","PT","ES"],"a":"Y","x":"","z":-6.0,"rt":"8:00 PM","s":2},
-{"t":3,"r":"M","n":"тнеяα","cp":1020.0,"i":7,"f":"S","l":["EN"],"a":"Y","x":"","z":2.0,"rt":"4:00 AM","s":2},
-{"t":3,"r":"M","n":"Kitten Moka","cp":937.94,"i":5,"f":"F","l":["EN","DE"],"a":"M","x":"","z":1.0,"rt":"3:00 AM","s":2},
-{"t":3,"r":"M","n":"hathai","cp":867.02,"i":7,"f":"F","l":["EN","ES","TH"],"a":"M","x":"","z":-5.0,"rt":"9:00 PM","s":2},
-{"t":3,"r":"M","n":"Nesuƨ","cp":882.69,"i":6,"f":"F","l":["EN","TR"],"a":"Y","x":"","z":3.0,"rt":"5:00 AM","s":2},
-{"t":3,"r":"M","n":"Sonic MX","cp":802.17,"i":5,"f":"S","l":["PT"],"a":"M","x":"","z":-4.0,"rt":"10:00 PM","s":2},
-{"t":3,"r":"M","n":"Kizer J Max","cp":769.12,"i":5,"f":"F","l":["PT"],"a":"M","x":"","z":-4.0,"rt":"10:00 PM","s":2},
-{"t":3,"r":"M","n":"2eSToO","cp":783.88,"i":5,"f":"F","l":["EN"],"a":"Y","x":"","z":2.0,"rt":"4:00 AM","s":2},
-{"t":3,"r":"M","n":"Spurga01","cp":757.29,"i":5,"f":"S","l":["EN"],"a":"Y","x":"","z":2.0,"rt":"4:00 AM","s":2},
-{"t":3,"r":"M","n":"MALiK 马利克","cp":811.79,"i":6,"f":"F","l":["EN","KO","ZH","PT"],"a":"Y","x":"","z":3.0,"rt":"5:00 AM","s":2},
-{"t":3,"r":"M","n":"Marmara","cp":693.3,"i":5,"f":"F","l":["EN","DE"],"a":"Y","x":"","z":2.0,"rt":"4:00 AM","s":2},
-{"t":3,"r":"M","n":"Da Grimmm","cp":624.16,"i":5,"f":"F","l":["EN"],"a":"M","x":"","z":3.0,"rt":"5:00 AM","s":2},
-{"t":3,"r":"M","n":"LAni","cp":563.8,"i":4,"f":"S","l":["EN"],"a":"N","x":"","z":-5.0,"rt":"9:00 PM","s":2},
-{"t":3,"r":"M","n":"Sunder","cp":547.77,"i":4,"f":"R","l":["PT"],"a":"M","x":"","z":-3.0,"rt":"11:00 PM","s":2},
-{"t":4,"r":"L","n":"D龙","cp":4690.0,"i":8,"f":"S","l":["EN","ZH"],"a":"Y","x":"","z":7.0,"rt":"9:00 AM","s":1},
-{"t":4,"r":"S","n":"Mokamimo","cp":2770.0,"i":8,"f":"F","l":["EN","DE"],"a":"M","x":"","z":1.0,"rt":"3:00 AM","s":1},
-{"t":4,"r":"M","n":"TT떵이","cp":3280.0,"i":8,"f":"S","l":["KO"],"a":"Y","x":"","z":9.0,"rt":"11:00 AM","s":1},
-{"t":4,"r":"M","n":"킹받MING","cp":2790.0,"i":8,"f":"S","l":["KO"],"a":"Y","x":"","z":8.0,"rt":"10:00 AM","s":1},
-{"t":4,"r":"M","n":"Hisss","cp":2650.0,"i":8,"f":"F","l":["KO"],"a":"Y","x":"","z":9.0,"rt":"11:00 AM","s":1},
-{"t":4,"r":"M","n":"Azak","cp":2640.0,"i":8,"f":"","l":["KO"],"a":"?","x":"","z":9.0,"rt":"11:00 AM","s":1},
-{"t":4,"r":"M","n":"Maugarita","cp":2630.0,"i":8,"f":"S","l":["KO"],"a":"Y","x":"","z":9.0,"rt":"11:00 AM","s":1},
-{"t":4,"r":"M","n":"輕鬆玩勒","cp":2370.0,"i":8,"f":"F","l":["ZH"],"a":"Y","x":"","z":8.0,"rt":"10:00 AM","s":1},
-{"t":4,"r":"M","n":"SARDINE","cp":2100.0,"i":8,"f":"F","l":["KO"],"a":"Y","x":"","z":9.0,"rt":"11:00 AM","s":1},
-{"t":4,"r":"M","n":"MELLI 美麗","cp":1700.0,"i":8,"f":"F","l":["EN","ZH","ES"],"a":"Y","x":"","z":-6.0,"rt":"8:00 PM","s":1},
-{"t":4,"r":"M","n":"• Bae •","cp":1510.0,"i":7,"f":"F","l":["EN"],"a":"Y","x":"","z":8.0,"rt":"10:00 AM","s":1},
-{"t":4,"r":"M","n":"õX¥ƶαurus","cp":1600.0,"i":7,"f":"F","l":["EN"],"a":"M","x":"","z":0.0,"rt":"2:00 AM","s":1},
-{"t":4,"r":"M","n":"Nabi 娜比","cp":1410.0,"i":8,"f":"F","l":["ZH"],"a":"N","x":"","z":8.0,"rt":"10:00 AM","s":1},
-{"t":4,"r":"M","n":"Darktrace","cp":1060.0,"i":6,"f":"S","l":["KO"],"a":"Y","x":"","z":9.0,"rt":"11:00 AM","s":1},
-{"t":4,"r":"S","n":"Badger 고양이","cp":2730.0,"i":8,"f":"S","l":["EN"],"a":"M","x":"","z":-5.0,"rt":"9:00 PM","s":2},
-{"t":4,"r":"M","n":"Mazar2026","cp":1480.0,"i":7,"f":"F","l":["ES"],"a":"Y","x":"","z":-5.0,"rt":"9:00 PM","s":2},
-{"t":4,"r":"M","n":"nwmilk","cp":1500.0,"i":7,"f":"S","l":["EN","ZH"],"a":"Y","x":"","z":8.0,"rt":"10:00 AM","s":2},
-{"t":4,"r":"M","n":"Đoàn Dự","cp":1440.0,"i":7,"f":"S","l":["VI"],"a":"?","x":"","z":7.0,"rt":"9:00 AM","s":2},
-{"t":4,"r":"M","n":"Shodi","cp":1310.0,"i":6,"f":"S","l":["EN","AR"],"a":"Y","x":"","z":4.0,"rt":"6:00 AM","s":2},
-{"t":4,"r":"M","n":"摩登Folden","cp":1300.0,"i":7,"f":"F","l":["EN"],"a":"M","x":"","z":2.0,"rt":"4:00 AM","s":2},
-{"t":4,"r":"M","n":"FANấm","cp":1150.0,"i":7,"f":"R","l":["EN"],"a":"Y","x":"","z":7.0,"rt":"9:00 AM","s":2},
-{"t":4,"r":"M","n":"Abao4488","cp":1060.0,"i":7,"f":"F","l":["EN","ZH"],"a":"Y","x":"","z":8.0,"rt":"10:00 AM","s":2},
-{"t":4,"r":"M","n":"Last-Call","cp":1020.0,"i":5,"f":"F","l":["EN"],"a":"Y","x":"","z":8.0,"rt":"10:00 AM","s":2},
-{"t":4,"r":"M","n":"Cats EYE","cp":1000.0,"i":5,"f":"F","l":["EN"],"a":"Y","x":"","z":8.0,"rt":"10:00 AM","s":2},
-{"t":4,"r":"M","n":"Euyueuy 我酱","cp":929.13,"i":5,"f":"","l":["ZH"],"a":"?","x":"","z":8.0,"rt":"10:00 AM","s":2},
-{"t":4,"r":"M","n":"N a N a","cp":723.37,"i":5,"f":"F","l":["VI"],"a":"Y","x":"","z":7.0,"rt":"9:00 AM","s":2},
-{"t":4,"r":"M","n":"Long Ngạo Thên","cp":646.87,"i":5,"f":"","l":["VI"],"a":"?","x":"","z":7.0,"rt":"9:00 AM","s":2},
-{"t":4,"r":"M","n":"Chino ax","cp":314.62,"i":5,"f":"F","l":["EN","ES"],"a":"Y","x":"","z":5.5,"rt":"7:42 AM","s":2}
+{"t":1,"r":"L","n":"Bubbles • T 泡泡","cp":11700.0,"i":8,"f":"F","l":["EN","ZH"],"a":"Y","x":"","z":7.0,"rt":"9:00 AM","s":1,"h":1468},
+{"t":1,"r":"S","n":"아가씨MissThevain","cp":1670.0,"i":7,"f":"S","l":["EN"],"a":"Y","x":"","z":-6.0,"rt":"8:00 PM","s":1,"h":0.8},
+{"t":1,"r":"M","n":"LRPete","cp":1680.0,"i":8,"f":"F","l":["EN"],"a":"Y","x":"","z":7.0,"rt":"9:00 AM","s":1,"h":140},
+{"t":1,"r":"M","n":"Chief Liu劉課長","cp":1540.0,"i":7,"f":"F","l":["EN","KO","ZH"],"a":"Y","x":"","z":8.0,"rt":"10:00 AM","s":1,"h":244},
+{"t":1,"r":"M","n":"maomao","cp":1440.0,"i":7,"f":"F","l":["EN"],"a":"Y","x":"","z":8.0,"rt":"10:00 AM","s":1,"h":8.3},
+{"t":1,"r":"M","n":"alaa h r z","cp":991.37,"i":6,"f":"F","l":["EN"],"a":"Y","x":"","z":4.0,"rt":"6:00 AM","s":1,"h":50},
+{"t":1,"r":"M","n":"Silent P","cp":964.13,"i":6,"f":"F","l":["EN"],"a":"Y","x":"","z":7.0,"rt":"9:00 AM","s":1,"h":50},
+{"t":1,"r":"M","n":"x-x","cp":809.39,"i":5,"f":"F","l":["ZH"],"a":"M","x":"","z":-5.0,"rt":"9:00 PM","s":1,"h":125.5},
+{"t":1,"r":"M","n":"LOTOS","cp":704.91,"i":5,"f":"F","l":["EN"],"a":"Y","x":"","z":4.0,"rt":"6:00 AM","s":1,"h":13},
+{"t":1,"r":"M","n":"Kence0550","cp":753.41,"i":5,"f":"F","l":["EN"],"a":"Y","x":"","z":8.0,"rt":"10:00 AM","s":1,"h":197.8},
+{"t":1,"r":"M","n":"Zoleen","cp":531.39,"i":5,"f":"F","l":["EN"],"a":"Y","x":"","z":7.0,"rt":"9:00 AM","s":1,"h":99},
+{"t":1,"r":"M","n":"Baby Mama","cp":522.82,"i":4,"f":"F","l":["EN","ID"],"a":"Y","x":"","z":7.0,"rt":"9:00 AM","s":1,"h":null},
+{"t":2,"r":"L","n":"DUFFYY","cp":8200.0,"i":8,"f":"S","l":["KO"],"a":"Y","x":"","z":7.0,"rt":"9:00 AM","s":1,"h":null},
+{"t":2,"r":"S","n":"죨죨죨 DÏNÖ","cp":1620.0,"i":7,"f":"S","l":["KO"],"a":"Y","x":"","z":9.0,"rt":"11:00 AM","s":1,"h":185},
+{"t":2,"r":"M","n":"Green Zombie","cp":2000.0,"i":8,"f":"S","l":["KO"],"a":"Y","x":"","z":9.0,"rt":"11:00 AM","s":1,"h":50},
+{"t":2,"r":"M","n":"tana2020","cp":2000.0,"i":8,"f":"F","l":["EN","JA"],"a":"Y","x":"","z":9.0,"rt":"11:00 AM","s":1,"h":210.9},
+{"t":2,"r":"M","n":"DALMORE","cp":1970.0,"i":8,"f":"S","l":["KO"],"a":"?","x":"","z":9.0,"rt":"11:00 AM","s":1,"h":328.0},
+{"t":2,"r":"M","n":"Sea-Monkey","cp":1960.0,"i":8,"f":"S","l":["EN","KO"],"a":"Y","x":"","z":9.0,"rt":"11:00 AM","s":1,"h":31},
+{"t":2,"r":"M","n":"약간 KingCa","cp":1760.0,"i":8,"f":"S","l":["KO"],"a":"Y","x":"","z":9.0,"rt":"11:00 AM","s":1,"h":null},
+{"t":2,"r":"M","n":"YaZi","cp":1750.0,"i":8,"f":"S","l":["KO"],"a":"Y","x":"","z":9.0,"rt":"11:00 AM","s":1,"h":null},
+{"t":2,"r":"M","n":"하나둘셋123","cp":1740.0,"i":8,"f":"S","l":["KO"],"a":"Y","x":"","z":9.0,"rt":"11:00 AM","s":1,"h":2.4},
+{"t":2,"r":"M","n":"DalBong","cp":1760.0,"i":8,"f":"F","l":["KO"],"a":"Y","x":"","z":9.0,"rt":"11:00 AM","s":1,"h":113},
+{"t":2,"r":"M","n":"Jin Sn0w Ice","cp":1450.0,"i":8,"f":"F","l":["KO"],"a":"Y","x":"","z":9.0,"rt":"11:00 AM","s":1,"h":154},
+{"t":2,"r":"M","n":"지니쓰 Dasom","cp":1240.0,"i":5,"f":"F","l":["KO"],"a":"Y","x":"","z":9.0,"rt":"11:00 AM","s":1,"h":null},
+{"t":2,"r":"M","n":"nyobot - cat","cp":1130.0,"i":7,"f":"S","l":["EN","ZH"],"a":"Y","x":"","z":-8.0,"rt":"6:00 PM","s":1,"h":0.4},
+{"t":2,"r":"S","n":"luuucy","cp":1820.0,"i":8,"f":"S","l":["KO"],"a":"Y","x":"","z":9.0,"rt":"11:00 AM","s":2,"h":null},
+{"t":2,"r":"M","n":"YaŻi 눈송이Snöw","cp":945.8,"i":6,"f":"S","l":["KO"],"a":"Y","x":"","z":9.0,"rt":"11:00 AM","s":2,"h":12.0},
+{"t":2,"r":"M","n":"WARM 햇살","cp":951.96,"i":5,"f":"F","l":["KO"],"a":"Y","x":"","z":9.0,"rt":"11:00 AM","s":2,"h":119},
+{"t":2,"r":"M","n":"구연산중독자","cp":879.71,"i":5,"f":"S","l":["KO"],"a":"N","x":"","z":9.0,"rt":"11:00 AM","s":2,"h":59},
+{"t":2,"r":"M","n":"Jennifer","cp":805.29,"i":6,"f":"F","l":["EN","KO"],"a":"Y","x":"","z":9.0,"rt":"11:00 AM","s":2,"h":284},
+{"t":2,"r":"M","n":"깐 Dolkkan","cp":837.66,"i":5,"f":"F","l":["KO"],"a":"Y","x":"","z":9.0,"rt":"11:00 AM","s":2,"h":0},
+{"t":2,"r":"M","n":"dragon ston","cp":764.15,"i":6,"f":"F","l":["KO"],"a":"Y","x":"","z":9.0,"rt":"11:00 AM","s":2,"h":null},
+{"t":2,"r":"M","n":"Pömpöm푸린","cp":627.02,"i":5,"f":"F","l":["KO"],"a":"Y","x":"","z":9.0,"rt":"11:00 AM","s":2,"h":null},
+{"t":2,"r":"M","n":"YaZï 내말이","cp":606.39,"i":6,"f":"S","l":["EN","KO"],"a":"Y","x":"","z":-6.0,"rt":"8:00 PM","s":2,"h":null},
+{"t":2,"r":"M","n":"Hwiijya","cp":666.85,"i":5,"f":"","l":[],"a":"?","x":"","z":null,"rt":"","s":2,"h":null},
+{"t":2,"r":"M","n":"어리둥절 Seal","cp":611.38,"i":4,"f":"F","l":["KO"],"a":"Y","x":"","z":9.0,"rt":"11:00 AM","s":2,"h":40.5},
+{"t":2,"r":"M","n":"Ti-Ducky","cp":555.44,"i":5,"f":"R","l":["EN","VI"],"a":"Y","x":"","z":7.0,"rt":"9:00 AM","s":2,"h":253},
+{"t":2,"r":"M","n":"Yaee","cp":507.77,"i":4,"f":"S","l":["EN"],"a":"M","x":"","z":7.0,"rt":"9:00 AM","s":2,"h":100},
+{"t":2,"r":"M","n":"돌았Koong","cp":518.98,"i":5,"f":"F","l":["EN","KO"],"a":"M","x":"","z":-8.0,"rt":"6:00 PM","s":2,"h":1.1},
+{"t":3,"r":"L","n":"ZEGWolf","cp":7520.0,"i":8,"f":"F","l":["EN"],"a":"M","x":"","z":-6.0,"rt":"8:00 PM","s":1,"h":6.2},
+{"t":3,"r":"S","n":"SARHWolf","cp":1610.0,"i":8,"f":"S","l":["EN","PT","ES","FR"],"a":"Y","x":"","z":-3.0,"rt":"11:00 PM","s":1,"h":20},
+{"t":3,"r":"M","n":"Gumbo","cp":1660.0,"i":8,"f":"F","l":["EN","ES"],"a":"M","x":"","z":-5.0,"rt":"9:00 PM","s":1,"h":null},
+{"t":3,"r":"M","n":"Shiba Goku","cp":1470.0,"i":7,"f":"F","l":["EN","PT","ES"],"a":"M","x":"","z":-4.0,"rt":"10:00 PM","s":1,"h":84},
+{"t":3,"r":"M","n":"SuperTramp","cp":1550.0,"i":7,"f":"R","l":["EN","FR"],"a":"M","x":"","z":1.0,"rt":"3:00 AM","s":1,"h":null},
+{"t":3,"r":"M","n":"Escorbia","cp":1360.0,"i":6,"f":"F","l":["DE"],"a":"N","x":"","z":1.0,"rt":"3:00 AM","s":1,"h":null},
+{"t":3,"r":"M","n":"Yannalee","cp":1360.0,"i":8,"f":"F","l":["EN","ES"],"a":"Y","x":"","z":4.0,"rt":"6:00 AM","s":1,"h":200},
+{"t":3,"r":"M","n":"Am369","cp":1280.0,"i":8,"f":"F","l":["EN","DE"],"a":"Y","x":"","z":1.0,"rt":"3:00 AM","s":1,"h":null},
+{"t":3,"r":"M","n":"Corporal Conner","cp":1230.0,"i":6,"f":"F","l":["EN","DE"],"a":"?","x":"","z":1.0,"rt":"3:00 AM","s":1,"h":170},
+{"t":3,"r":"M","n":"RENATA","cp":1240.0,"i":7,"f":"F","l":["EN","PT","ES","FR"],"a":"Y","x":"","z":-3.0,"rt":"11:00 PM","s":1,"h":null},
+{"t":3,"r":"M","n":"FiRaR","cp":1160.0,"i":6,"f":"S","l":["TR"],"a":"Y","x":"","z":3.0,"rt":"5:00 AM","s":1,"h":50},
+{"t":3,"r":"M","n":"TheFunkySatan","cp":1140.0,"i":6,"f":"S","l":["EN"],"a":"Y","x":"","z":5.5,"rt":"7:30 AM","s":1,"h":190},
+{"t":3,"r":"M","n":"aRtHuR fLeCk","cp":1120.0,"i":5,"f":"F","l":[],"a":"Y","x":"","z":1.0,"rt":"3:00 AM","s":1,"h":null},
+{"t":3,"r":"M","n":"Hippy","cp":1020.0,"i":6,"f":"F","l":["EN"],"a":"M","x":"","z":-5.0,"rt":"9:00 PM","s":1,"h":150},
+{"t":3,"r":"S","n":"EmsBar","cp":912.05,"i":5,"f":"S","l":["EN","PT","ES"],"a":"Y","x":"","z":-6.0,"rt":"8:00 PM","s":2,"h":14.4},
+{"t":3,"r":"M","n":"тнеяα","cp":1020.0,"i":7,"f":"S","l":["EN"],"a":"Y","x":"","z":2.0,"rt":"4:00 AM","s":2,"h":null},
+{"t":3,"r":"M","n":"Kitten Moka","cp":937.94,"i":5,"f":"F","l":["EN","DE"],"a":"M","x":"","z":1.0,"rt":"3:00 AM","s":2,"h":95.5},
+{"t":3,"r":"M","n":"hathai","cp":867.02,"i":7,"f":"F","l":["EN","ES","TH"],"a":"M","x":"","z":-5.0,"rt":"9:00 PM","s":2,"h":null},
+{"t":3,"r":"M","n":"Nesuƨ","cp":882.69,"i":6,"f":"F","l":["EN","TR"],"a":"Y","x":"","z":3.0,"rt":"5:00 AM","s":2,"h":5},
+{"t":3,"r":"M","n":"Sonic MX","cp":802.17,"i":5,"f":"S","l":["PT"],"a":"M","x":"","z":-4.0,"rt":"10:00 PM","s":2,"h":null},
+{"t":3,"r":"M","n":"Kizer J Max","cp":769.12,"i":5,"f":"F","l":["PT"],"a":"M","x":"","z":-4.0,"rt":"10:00 PM","s":2,"h":208},
+{"t":3,"r":"M","n":"2eSToO","cp":783.88,"i":5,"f":"F","l":["EN"],"a":"Y","x":"","z":2.0,"rt":"4:00 AM","s":2,"h":50},
+{"t":3,"r":"M","n":"Spurga01","cp":757.29,"i":5,"f":"S","l":["EN"],"a":"Y","x":"","z":2.0,"rt":"4:00 AM","s":2,"h":129},
+{"t":3,"r":"M","n":"MALiK 马利克","cp":811.79,"i":6,"f":"F","l":["EN","KO","ZH","PT"],"a":"Y","x":"","z":3.0,"rt":"5:00 AM","s":2,"h":null},
+{"t":3,"r":"M","n":"Marmara","cp":693.3,"i":5,"f":"F","l":["EN","DE"],"a":"Y","x":"","z":2.0,"rt":"4:00 AM","s":2,"h":0},
+{"t":3,"r":"M","n":"Da Grimmm","cp":624.16,"i":5,"f":"F","l":["EN"],"a":"M","x":"","z":3.0,"rt":"5:00 AM","s":2,"h":null},
+{"t":3,"r":"M","n":"LAni","cp":563.8,"i":4,"f":"S","l":["EN"],"a":"N","x":"","z":-5.0,"rt":"9:00 PM","s":2,"h":368},
+{"t":3,"r":"M","n":"Sunder","cp":547.77,"i":4,"f":"R","l":["PT"],"a":"M","x":"","z":-3.0,"rt":"11:00 PM","s":2,"h":131.1},
+{"t":4,"r":"L","n":"D龙","cp":4690.0,"i":8,"f":"S","l":["EN","ZH"],"a":"Y","x":"","z":7.0,"rt":"9:00 AM","s":1,"h":null},
+{"t":4,"r":"S","n":"Mokamimo","cp":2770.0,"i":8,"f":"F","l":["EN","DE"],"a":"M","x":"","z":1.0,"rt":"3:00 AM","s":1,"h":269.8},
+{"t":4,"r":"M","n":"TT떵이","cp":3280.0,"i":8,"f":"S","l":["KO"],"a":"Y","x":"","z":9.0,"rt":"11:00 AM","s":1,"h":32},
+{"t":4,"r":"M","n":"킹받MING","cp":2790.0,"i":8,"f":"S","l":["KO"],"a":"Y","x":"","z":8.0,"rt":"10:00 AM","s":1,"h":0},
+{"t":4,"r":"M","n":"Hisss","cp":2650.0,"i":8,"f":"F","l":["KO"],"a":"Y","x":"","z":9.0,"rt":"11:00 AM","s":1,"h":60},
+{"t":4,"r":"M","n":"Azak","cp":2640.0,"i":8,"f":"","l":["KO"],"a":"?","x":"","z":9.0,"rt":"11:00 AM","s":1,"h":null},
+{"t":4,"r":"M","n":"Maugarita","cp":2630.0,"i":8,"f":"S","l":["KO"],"a":"Y","x":"","z":9.0,"rt":"11:00 AM","s":1,"h":null},
+{"t":4,"r":"M","n":"輕鬆玩勒","cp":2370.0,"i":8,"f":"F","l":["ZH"],"a":"Y","x":"","z":8.0,"rt":"10:00 AM","s":1,"h":null},
+{"t":4,"r":"M","n":"SARDINE","cp":2100.0,"i":8,"f":"F","l":["KO"],"a":"Y","x":"","z":9.0,"rt":"11:00 AM","s":1,"h":null},
+{"t":4,"r":"M","n":"MELLI 美麗","cp":1700.0,"i":8,"f":"F","l":["EN","ZH","ES"],"a":"Y","x":"","z":-6.0,"rt":"8:00 PM","s":1,"h":null},
+{"t":4,"r":"M","n":"• Bae •","cp":1510.0,"i":7,"f":"F","l":["EN"],"a":"Y","x":"","z":8.0,"rt":"10:00 AM","s":1,"h":4},
+{"t":4,"r":"M","n":"õX¥ƶαurus","cp":1600.0,"i":7,"f":"F","l":["EN"],"a":"M","x":"","z":0.0,"rt":"2:00 AM","s":1,"h":null},
+{"t":4,"r":"M","n":"Nabi 娜比","cp":1410.0,"i":8,"f":"F","l":["ZH"],"a":"N","x":"","z":8.0,"rt":"10:00 AM","s":1,"h":305},
+{"t":4,"r":"M","n":"Darktrace","cp":1060.0,"i":6,"f":"S","l":["KO"],"a":"Y","x":"","z":9.0,"rt":"11:00 AM","s":1,"h":null},
+{"t":4,"r":"S","n":"Badger 고양이","cp":2730.0,"i":8,"f":"S","l":["EN"],"a":"M","x":"","z":-5.0,"rt":"9:00 PM","s":2,"h":190},
+{"t":4,"r":"M","n":"Mazar2026","cp":1480.0,"i":7,"f":"F","l":["ES"],"a":"Y","x":"","z":-5.0,"rt":"9:00 PM","s":2,"h":null},
+{"t":4,"r":"M","n":"nwmilk","cp":1500.0,"i":7,"f":"S","l":["EN","ZH"],"a":"Y","x":"","z":8.0,"rt":"10:00 AM","s":2,"h":null},
+{"t":4,"r":"M","n":"Đoàn Dự","cp":1440.0,"i":7,"f":"S","l":["VI"],"a":"?","x":"","z":7.0,"rt":"9:00 AM","s":2,"h":null},
+{"t":4,"r":"M","n":"Shodi","cp":1310.0,"i":6,"f":"S","l":["EN","AR"],"a":"Y","x":"","z":4.0,"rt":"6:00 AM","s":2,"h":408},
+{"t":4,"r":"M","n":"摩登Folden","cp":1300.0,"i":7,"f":"F","l":["EN"],"a":"M","x":"","z":2.0,"rt":"4:00 AM","s":2,"h":null},
+{"t":4,"r":"M","n":"FANấm","cp":1150.0,"i":7,"f":"R","l":["EN"],"a":"Y","x":"","z":7.0,"rt":"9:00 AM","s":2,"h":null},
+{"t":4,"r":"M","n":"Abao4488","cp":1060.0,"i":7,"f":"F","l":["EN","ZH"],"a":"Y","x":"","z":8.0,"rt":"10:00 AM","s":2,"h":0.3},
+{"t":4,"r":"M","n":"Last-Call","cp":1020.0,"i":5,"f":"F","l":["EN"],"a":"Y","x":"","z":8.0,"rt":"10:00 AM","s":2,"h":143.5},
+{"t":4,"r":"M","n":"Cats EYE","cp":1000.0,"i":5,"f":"F","l":["EN"],"a":"Y","x":"","z":8.0,"rt":"10:00 AM","s":2,"h":395},
+{"t":4,"r":"M","n":"Euyueuy 我酱","cp":929.13,"i":5,"f":"","l":["ZH"],"a":"?","x":"","z":8.0,"rt":"10:00 AM","s":2,"h":null},
+{"t":4,"r":"M","n":"N a N a","cp":723.37,"i":5,"f":"F","l":["VI"],"a":"Y","x":"","z":7.0,"rt":"9:00 AM","s":2,"h":null},
+{"t":4,"r":"M","n":"Long Ngạo Thên","cp":646.87,"i":5,"f":"","l":["VI"],"a":"?","x":"","z":7.0,"rt":"9:00 AM","s":2,"h":null},
+{"t":4,"r":"M","n":"Chino ax","cp":314.62,"i":5,"f":"F","l":["EN","ES"],"a":"Y","x":"","z":5.5,"rt":"7:42 AM","s":2,"h":47.9}
 ];
 
 const STR = {
@@ -498,6 +525,10 @@ const STR = {
     nMembers: n => `${n} members`, attendOf: (a, n) => `<b>${a}</b> of ${n} attend`,
     colInd: "Ind", colPlayer: "Player", colLang: "Lang", colCP: "CP",
     allLangs: "All languages", unknown: "Unknown",
+    hlG: "Healing 60+ days", hlY: "7–59 days", hlR: "Under 7 days", hlQ: "No health check",
+    hlDays: d => `Healing speedups: ${d} days`, hlNone: "No health check answer",
+    healthH: "Healing speedups", teamAll: n => `Team ${n} (all)`,
+    healthNote: "From the ACL health check (answers to 12/10). Each bar is a squad's members by days of healing speedups held; the percentage is the share with 60 days or more. Hover a segment for names.",
     dark: "Dark", light: "Light", themeAria: "Switch colour theme", switchTo: "한국어", switchAria: "한국어로 보기",
     langs: {EN:"English",KO:"Korean",ZH:"Chinese",PT:"Portuguese",ES:"Spanish",DE:"German",TR:"Turkish",VI:"Vietnamese",FR:"French",AR:"Arabic",JA:"Japanese",TH:"Thai",ID:"Indonesian"}
   },
@@ -524,6 +555,10 @@ const STR = {
     nMembers: n => `${n}명`, attendOf: (a, n) => `${n}명 중 <b>${a}</b>명 참석`,
     colInd: "산업", colPlayer: "플레이어", colLang: "언어", colCP: "전투력",
     allLangs: "모든 언어", unknown: "미확인",
+    hlG: "치료 가속 60일 이상", hlY: "7–59일", hlR: "7일 미만", hlQ: "건강 점검 미응답",
+    hlDays: d => `치료 가속: ${d}일`, hlNone: "건강 점검 미응답",
+    healthH: "치료 가속", teamAll: n => `${n}팀 (전체)`,
+    healthNote: "ACL 건강 점검(12/10까지의 응답) 기준입니다. 막대는 분대원을 보유한 치료 가속 일수로 나눈 것이고, 퍼센트는 60일 이상 보유한 비율입니다. 구간에 마우스를 올리면 이름이 보입니다.",
     dark: "다크", light: "라이트", themeAria: "테마 전환", switchTo: "English", switchAria: "View in English",
     langs: {EN:"영어",KO:"한국어",ZH:"중국어",PT:"포르투갈어",ES:"스페인어",DE:"독일어",TR:"터키어",VI:"베트남어",FR:"프랑스어",AR:"아랍어",JA:"일본어",TH:"태국어",ID:"인도네시아어"}
   }
@@ -542,6 +577,8 @@ const fmtCP = m => m >= 1000 ? (m / 1000).toFixed(2) + "G" : Math.round(m) + "M"
 const facIcon = f => `<svg class="fac" role="img" aria-label="${f ? FAC[f] : T.facUnknown}"><title>${f ? FAC[f] : T.facUnknown}</title><use href="#i-${f || "U"}"/></svg>`;
 const indIcon = i => i ? `<span class="ind" title="${T.indN(i)}">${i}</span>` : `<span class="ind none" title="${T.indUnknown}">?</span>`;
 const attDot = a => `<span class="att ${a === "?" ? "Q" : a}" title="${ATT[a]}" role="img" aria-label="${ATT[a]}"></span>`;
+const hlLevel = h => h == null ? "q" : h >= 60 ? "g" : h >= 7 ? "y" : "r";
+const hlDot = h => `<span class="hl ${hlLevel(h)}" title="${h == null ? T.hlNone : T.hlDays(h)}" role="img" aria-label="${h == null ? T.hlNone : T.hlDays(h)}"></span>`;
 const fmtTZ = z => (z > 0 ? "+" : z < 0 ? "−" : "±") + Math.floor(Math.abs(z)) + (Math.abs(z) % 1 ? ":30" : "");
 const tzText = people => {
   const c = {};
@@ -609,13 +646,13 @@ document.querySelectorAll("#overview tr").forEach(tr => {
 
 /* team cards */
 const rosterHTML = people => `
-    <div class="cols" aria-hidden="true"><span></span><span>${T.colInd}</span><span>${T.colPlayer}</span><span>${T.colLang}</span><span></span><span>${T.colCP}</span></div>
+    <div class="cols" aria-hidden="true"><span></span><span>${T.colInd}</span><span>${T.colPlayer}</span><span>${T.colLang}</span><span></span><span></span><span>${T.colCP}</span></div>
     <ul class="roster">${people.map((p, k) => `
       <li class="${p.r}${p.r !== "M" && (people[k + 1] || {}).r === "M" ? " divider" : ""}" data-id="${p.id}">
         ${facIcon(p.f)}${indIcon(p.i)}
         <div class="who"><span class="name" translate="no" title="${p.z == null ? T.tzUnknown : T.tzName(fmtTZ(p.z), p.rt)}">${esc(p.n)}</span>${p.r === "L" ? `<span class="role">${T.leader}</span>` : p.r === "S" ? `<span class="role S">${T.coLeadTag}</span>` : ""}${p.x ? `<span class="note">${esc(p.x)}</span>` : ""}</div>
         <span class="langs">${p.l.length ? p.l.map(l => `<span class="lang" title="${LANG[l] || l}">${l}</span>`).join("") : `<span class="lang" title="${T.unknown}">?</span>`}</span>
-        ${attDot(p.a)}
+        ${attDot(p.a)}${hlDot(p.h)}
         <span class="cp">${fmtCP(p.cp)}</span>
       </li>`).join("")}
     </ul>`;
@@ -644,6 +681,22 @@ document.getElementById("teams").innerHTML = teams.map(t => `
       </div>`).join("")}
     </div>
   </section>`).join("");
+
+/* healing speedups by squad */
+const hbar = people => {
+  const g = {g: [], y: [], r: [], q: []};
+  people.forEach(p => g[hlLevel(p.h)].push(p.n));
+  const answered = people.length - g.q.length;
+  return {pct: answered ? Math.round(g.g.length / answered * 100) + "%" : "—",
+    html: `<div class="hbar">${["g","y","r","q"].filter(k => g[k].length).map(k =>
+      `<span class="${k}" style="flex:${g[k].length}" title="${esc(({g: T.hlG, y: T.hlY, r: T.hlR, q: T.hlQ})[k] + ": " + g[k].join(", "))}">${g[k].length}</span>`).join("")}</div>`};
+};
+document.getElementById("health").innerHTML = teams.map(t => {
+  const tb = hbar(t.people);
+  return `<div class="grp"><div class="hrow team"><span class="lbl" translate="no">${T.teamN(t.t)} · ${esc(t.lead.n)}</span>${tb.html}<span class="pct">${tb.pct}</span></div>` +
+    (t.squads.length > 1 ? t.squads.map(q => { const b = hbar(q.people);
+      return `<div class="hrow"><span class="lbl">${T.squadN(q.s)} · <span translate="no">${esc(q.co.n)}</span></span>${b.html}<span class="pct">${b.pct}</span></div>`; }).join("") : "") + `</div>`;
+}).join("");
 
 /* filters */
 const state = {q: "", fac: new Set(), lang: "", unreliable: false};
