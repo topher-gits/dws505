@@ -144,19 +144,36 @@ select.chip{appearance:none;-webkit-appearance:none;padding-right:24px;
 .hl{width:12px;height:12px;border-radius:3px;flex:none;display:inline-block;cursor:help}
 .hl.g{background:var(--yes)}.hl.y{background:var(--maybe)}.hl.r{background:var(--no)}
 .hl.q{background:transparent;border:1.5px dashed var(--unk)}
-.health{margin-top:4px}
-.health .grp{padding:10px 14px;border-bottom:1px solid var(--line)}
-.health .grp:last-child{border-bottom:0}
-.hrow{display:grid;grid-template-columns:minmax(0,190px) minmax(0,1fr) 48px;gap:10px;align-items:center;padding:3px 0;font-size:13px}
-.hrow.team{font-weight:800;font-size:14px;padding-bottom:6px}
-.hrow .lbl{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--ink-dim)}
-.hrow.team .lbl{color:var(--ink)}
-.hrow .pct{text-align:right;font-variant-numeric:tabular-nums;font-weight:800}
-.hbar{display:flex;height:18px;border-radius:5px;overflow:hidden;gap:2px;background:var(--bar-track)}
-.hrow.team .hbar{height:24px}
-.hbar span{display:flex;align-items:center;justify-content:center;font-size:11.5px;font-weight:800;color:#fff;min-width:0;overflow:hidden}
-.hbar .g{background:var(--yes)}.hbar .y{background:var(--maybe);color:#2b1d00}.hbar .r{background:var(--no)}
-.hbar .q{background:transparent;color:var(--ink-faint)}
+.hsum{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:1px;background:var(--line);border:1px solid var(--line);border-radius:12px;overflow:hidden;margin-top:4px}
+.hsum div{background:var(--panel);padding:12px 16px}
+.hsum b{display:block;font-size:26px;font-weight:800;line-height:1.15;font-variant-numeric:tabular-nums}
+.hsum span{font-size:13px;color:var(--ink-dim)}
+.hstack{display:flex;height:34px;border-radius:8px;overflow:hidden;gap:2px;margin-top:12px}
+.hstack span,.hbar span{display:flex;align-items:center;justify-content:center;font-weight:800;color:#fff;min-width:0;overflow:hidden;font-variant-numeric:tabular-nums}
+.hstack span{font-size:14px}
+.hstacklbl{display:flex;gap:2px;margin-top:4px;font-size:12.5px;color:var(--ink-dim)}
+.hstacklbl span{text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+.b-r{background:var(--no)}.b-y{background:var(--maybe);color:#2b1d00!important}.b-g{background:var(--yes)}.b-b{background:#2f6fc4}.b-q{background:var(--bar-track);color:var(--ink-faint)!important}
+.hteams{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,280px),1fr));gap:14px;margin-top:16px;align-items:start}
+.hteam{background:var(--panel);border:1px solid var(--line);border-radius:12px;overflow:hidden;box-shadow:var(--shadow)}
+.hteam-head{display:flex;align-items:center;gap:10px;padding:12px 14px;background:var(--panel-2);border-bottom:1px solid var(--line)}
+.hteam-head .teamno{width:30px;height:30px;font-size:16px;border-radius:8px;flex:none}
+.hteam-head .nm{min-width:0;flex:1}
+.hteam-head .nm b{display:block;font-size:16px;font-weight:800;overflow-wrap:anywhere}
+.hteam-head .nm span{font-size:12.5px;color:var(--ink-dim);font-variant-numeric:tabular-nums}
+.ready{text-align:right;line-height:1}
+.ready b{display:block;font-size:28px;font-weight:800;font-variant-numeric:tabular-nums}
+.ready span{font-size:11px;color:var(--ink-faint);font-weight:700;text-transform:uppercase;letter-spacing:.06em}
+.ready.g b{color:var(--yes)}.ready.y b{color:var(--maybe)}.ready.r b{color:var(--no)}
+.hbar{display:flex;height:8px;gap:2px;margin:0}
+.hsq{padding:8px 14px 2px;font-size:12.5px;font-weight:800;color:var(--accent);display:flex;justify-content:space-between;gap:8px;border-top:1px solid var(--line-soft)}
+.hsq span{color:var(--ink-dim);font-weight:700;font-variant-numeric:tabular-nums}
+.hlist{list-style:none;margin:0;padding:2px 0 8px}
+.hlist li{display:grid;grid-template-columns:12px minmax(0,1fr) auto 50px;gap:8px;align-items:center;padding:3px 14px;font-size:13px}
+.hlist .n{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:600}
+.hlist li.L .n,.hlist li.S .n{font-weight:800}
+.hlist .d{color:var(--ink-dim);font-variant-numeric:tabular-nums;font-size:12px;white-space:nowrap}
+.hlist .c{text-align:right;font-weight:800;font-variant-numeric:tabular-nums}
 .lang{
   font-size:10.5px;font-weight:800;letter-spacing:.04em;line-height:1;
   padding:3px 5px;border-radius:5px;border:1px solid var(--line);color:var(--ink-dim);background:var(--panel);white-space:nowrap;
@@ -290,8 +307,6 @@ footer{margin-top:3em;padding-top:14px;border-top:1px solid var(--line);font-siz
   .roster li,.cols{padding-left:10px;padding-right:10px;grid-template-columns:20px 21px minmax(0,1fr) 62px 10px 12px 48px;column-gap:6px}
   .status{margin-left:0;width:100%}
   .cpbar{min-width:140px}
-  .hrow{grid-template-columns:minmax(0,110px) minmax(0,1fr) 40px;gap:6px}
-  .health .grp{padding:10px}
 }
 @media print{.bar{position:static}.team{break-inside:avoid}}
 </style>
@@ -387,8 +402,11 @@ footer{margin-top:3em;padding-top:14px;border-top:1px solid var(--line);font-siz
 <p class="note-row" data-i18n="noteRow">Member CP counts everyone except the leader. The tick on each bar is the average across teams; red means more than 15% below it. Click a row to jump to that team.</p>
 
 <h2 data-i18n="healthH">Healing speedups</h2>
-<div class="card health" id="health"></div>
-<p class="note-row" data-i18n="healthNote">From the ACL health check (answers to 12/10). Each bar is a squad's members by days of healing speedups held; the percentage is the share with 60 days or more. Hover a segment for names.</p>
+<div class="hsum" id="hsum"></div>
+<div class="hstack" id="hstack" role="img"></div>
+<div class="hstacklbl" id="hstacklbl" aria-hidden="true"></div>
+<div class="hteams" id="health"></div>
+<p class="note-row" data-i18n="healthNote">From the ACL health check (answers to 12/10). Readiness counts 60+ days of healing speedups as fully ready, 7–59 days as half, and under 7 days as not ready; players who haven't answered are left out.</p>
 
 <h2 data-i18n="teams">Teams</h2>
 <div class="teams" id="teams"></div>
@@ -527,8 +545,11 @@ const STR = {
     allLangs: "All languages", unknown: "Unknown",
     hlG: "Healing 60+ days", hlY: "7–59 days", hlR: "Under 7 days", hlQ: "No health check",
     hlDays: d => `Healing speedups: ${d} days`, hlNone: "No health check answer",
-    healthH: "Healing speedups", teamAll: n => `Team ${n} (all)`,
-    healthNote: "From the ACL health check (answers to 12/10). Each bar is a squad's members by days of healing speedups held; the percentage is the share with 60 days or more. Hover a segment for names.",
+    healthH: "Team readiness",
+    healthNote: "From the ACL health check (answers to 12/10). Readiness counts 60+ days of healing speedups as fully ready, 7–59 days as half, and under 7 days as not ready; players who haven't answered are left out.",
+    hsAnswered: "answered", hsHeal: "median healing speedups", hsEr: "median emergency center", hsTp: "median advanced teleports",
+    days: d => `${d} days`, dShort: d => `${d}d`, readiness: "ready", answeredOf: (a, n) => `${a} of ${n} answered`,
+    bkt: ["Under 7 days", "7–59 days", "60–200 days", "200+ days"],
     dark: "Dark", light: "Light", themeAria: "Switch colour theme", switchTo: "한국어", switchAria: "한국어로 보기",
     langs: {EN:"English",KO:"Korean",ZH:"Chinese",PT:"Portuguese",ES:"Spanish",DE:"German",TR:"Turkish",VI:"Vietnamese",FR:"French",AR:"Arabic",JA:"Japanese",TH:"Thai",ID:"Indonesian"}
   },
@@ -557,8 +578,11 @@ const STR = {
     allLangs: "모든 언어", unknown: "미확인",
     hlG: "치료 가속 60일 이상", hlY: "7–59일", hlR: "7일 미만", hlQ: "건강 점검 미응답",
     hlDays: d => `치료 가속: ${d}일`, hlNone: "건강 점검 미응답",
-    healthH: "치료 가속", teamAll: n => `${n}팀 (전체)`,
-    healthNote: "ACL 건강 점검(12/10까지의 응답) 기준입니다. 막대는 분대원을 보유한 치료 가속 일수로 나눈 것이고, 퍼센트는 60일 이상 보유한 비율입니다. 구간에 마우스를 올리면 이름이 보입니다.",
+    healthH: "팀 준비도",
+    healthNote: "ACL 건강 점검(12/10까지의 응답) 기준입니다. 치료 가속 60일 이상은 완전 준비, 7–59일은 절반, 7일 미만은 미준비로 계산하며, 응답하지 않은 플레이어는 제외합니다.",
+    hsAnswered: "응답", hsHeal: "치료 가속 중앙값", hsEr: "응급 센터 중앙값", hsTp: "고급 텔레포트 중앙값",
+    days: d => `${d}일`, dShort: d => `${d}일`, readiness: "준비도", answeredOf: (a, n) => `${n}명 중 ${a}명 응답`,
+    bkt: ["7일 미만", "7–59일", "60–200일", "200일 이상"],
     dark: "다크", light: "라이트", themeAria: "테마 전환", switchTo: "English", switchAria: "View in English",
     langs: {EN:"영어",KO:"한국어",ZH:"중국어",PT:"포르투갈어",ES:"스페인어",DE:"독일어",TR:"터키어",VI:"베트남어",FR:"프랑스어",AR:"아랍어",JA:"일본어",TH:"태국어",ID:"인도네시아어"}
   }
@@ -682,20 +706,40 @@ document.getElementById("teams").innerHTML = teams.map(t => `
     </div>
   </section>`).join("");
 
-/* healing speedups by squad */
-const hbar = people => {
-  const g = {g: [], y: [], r: [], q: []};
-  people.forEach(p => g[hlLevel(p.h)].push(p.n));
-  const answered = people.length - g.q.length;
-  return {pct: answered ? Math.round(g.g.length / answered * 100) + "%" : "—",
-    html: `<div class="hbar">${["g","y","r","q"].filter(k => g[k].length).map(k =>
-      `<span class="${k}" style="flex:${g[k].length}" title="${esc(({g: T.hlG, y: T.hlY, r: T.hlR, q: T.hlQ})[k] + ": " + g[k].join(", "))}">${g[k].length}</span>`).join("")}</div>`};
+/* team readiness: summary, then each team with names, CP and healing */
+// medians of answers not carried per player on this page (health check, 12/10)
+const HEALTH_MEDIANS = {er: 3, tp: 6};
+const median = a => { const v = [...a].sort((x, y) => x - y), m = v.length >> 1; return v.length % 2 ? v[m] : (v[m - 1] + v[m]) / 2; };
+const readiness = people => {
+  const a = people.filter(p => p.h != null);
+  return a.length ? Math.round(a.reduce((s, p) => s + (p.h >= 60 ? 1 : p.h >= 7 ? .5 : 0), 0) / a.length * 100) : null;
 };
+const readyCls = v => v == null ? "" : v >= 70 ? "g" : v >= 50 ? "y" : "r";
+const answered = DATA.filter(p => p.h != null);
+const BK = [["b-r", h => h < 7], ["b-y", h => h >= 7 && h < 60], ["b-g", h => h >= 60 && h <= 200], ["b-b", h => h > 200]];
+const bc = BK.map(([, f]) => answered.filter(p => f(p.h)).length);
+document.getElementById("hsum").innerHTML = [
+  [`${answered.length} / ${DATA.length}`, T.hsAnswered], [T.days(Math.round(median(answered.map(p => p.h)))), T.hsHeal],
+  [T.days(HEALTH_MEDIANS.er), T.hsEr], [String(HEALTH_MEDIANS.tp), T.hsTp]].map(([b, l]) => `<div><b>${b}</b><span>${l}</span></div>`).join("");
+const hs = document.getElementById("hstack");
+hs.setAttribute("aria-label", BK.map((b, k) => `${T.bkt[k]}: ${bc[k]}`).join(", "));
+hs.innerHTML = BK.map(([c], k) => bc[k] ? `<span class="${c}" style="flex:${bc[k]}">${bc[k]}</span>` : "").join("");
+document.getElementById("hstacklbl").innerHTML = BK.map((b, k) => bc[k] ? `<span style="flex:${bc[k]}">${T.bkt[k]}</span>` : "").join("");
+const miniBar = people => {
+  const g = {r: [], y: [], g: [], q: []};
+  people.forEach(p => g[p.h == null ? "q" : hlLevel(p.h)].push(p.n));
+  return `<div class="hbar">${["g","y","r","q"].filter(k => g[k].length).map(k => `<span class="b-${k}" style="flex:${g[k].length}" title="${esc(({g: T.hlG, y: T.hlY, r: T.hlR, q: T.hlQ})[k] + ": " + g[k].join(", "))}"></span>`).join("")}</div>`;
+};
+const hList = people => `<ul class="hlist">${people.map(p => `<li class="${p.r}">${hlDot(p.h)}<span class="n" translate="no">${esc(p.n)}</span><span class="d">${p.h == null ? "—" : p.h < 1 ? Math.round(p.h * 24) + "h" : T.dShort(Math.round(p.h * 10) / 10)}</span><span class="c">${fmtCP(p.cp)}</span></li>`).join("")}</ul>`;
 document.getElementById("health").innerHTML = teams.map(t => {
-  const tb = hbar(t.people);
-  return `<div class="grp"><div class="hrow team"><span class="lbl" translate="no">${T.teamN(t.t)} · ${esc(t.lead.n)}</span>${tb.html}<span class="pct">${tb.pct}</span></div>` +
-    (t.squads.length > 1 ? t.squads.map(q => { const b = hbar(q.people);
-      return `<div class="hrow"><span class="lbl">${T.squadN(q.s)} · <span translate="no">${esc(q.co.n)}</span></span>${b.html}<span class="pct">${b.pct}</span></div>`; }).join("") : "") + `</div>`;
+  const rd = readiness(t.people), ans = t.people.filter(p => p.h != null).length;
+  return `<section class="hteam"><div class="hteam-head"><span class="teamno" aria-label="${T.teamN(t.t)}">${t.t}</span>
+    <div class="nm"><b translate="no">${esc(t.lead.n)}</b><span>${T.memberCP} ${fmtCP(t.memberCP)} · ${T.answeredOf(ans, t.people.length)}</span></div>
+    <div class="ready ${readyCls(rd)}"><b>${rd == null ? "—" : rd + "%"}</b><span>${T.readiness}</span></div></div>
+    ${miniBar(t.people)}
+    ${t.squads.map(q => { const r = readiness(q.people);
+      return `<div class="hsq">${T.squadN(q.s)}<span>${r == null ? "—" : r + "%"} ${T.readiness}</span></div>${hList(q.people)}`; }).join("")}
+  </section>`;
 }).join("");
 
 /* filters */
